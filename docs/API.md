@@ -93,7 +93,7 @@ Aggregates (`summary`, `hourly`, `weekly`, `heatmap`, `models`, `tools`, `projec
     "peakWeekday": 2,               // 0 = Monday … 6 = Sunday, most totalTokens; null when no activity
     "busyMinutes": 48.5,            // sum of session busy durations for sessions active in range: (idle ?? now) - busy, clamped >= 0
     "tokensPerBusyMinute": 532662.3,
-    "estimatedCacheSavings": 4.62   // USD: sum(cacheReadTokens / 1e6 * estimatedInputPrice(model)); null if no priced tokens
+    "estimatedCacheSavings": 4.62   // USD, demo only: cache reads × (input price − cache-read price) using the synthetic demo price table; null for live OpenCode data (no verified price table)
   },
 
   "deltas": {

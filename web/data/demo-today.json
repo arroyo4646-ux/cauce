@@ -1,0 +1,2653 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": 1798062000000,
+  "range": {
+    "key": "today",
+    "from": 1797980400000,
+    "to": 1798062000000,
+    "timezone": "Europe/Madrid"
+  },
+  "source": {
+    "kind": "demo",
+    "label": "Datos de ejemplo",
+    "privacy": "local"
+  },
+  "summary": {
+    "totalTokens": 22000000,
+    "billableTokens": 2192486,
+    "inputTokens": 902355,
+    "outputTokens": 687969,
+    "reasoningTokens": 368731,
+    "cacheReadTokens": 19807514,
+    "cacheWriteTokens": 233431,
+    "cost": 3.912995,
+    "currency": "USD",
+    "sessions": 9,
+    "subagentSessions": 2,
+    "prompts": 44,
+    "steps": 158,
+    "toolCalls": 236,
+    "toolSucceeded": 232,
+    "toolFailed": 4,
+    "toolSuccessRate": 0.983051,
+    "activeDays": 1,
+    "streakDays": 7,
+    "cacheHitRate": 0.945769,
+    "cacheLeverage": 17.439477,
+    "reasoningShare": 0.348946,
+    "tokensPerStep": 139240.506329,
+    "tokensPerPrompt": 500000,
+    "medianFirstTokenMs": 353.5,
+    "medianStepDurationMs": 133834,
+    "medianOutputSpeed": 49.500109,
+    "avgSessionTokens": 2000000,
+    "maxSessionTokens": 4400000,
+    "peakHour": 22,
+    "peakWeekday": 2,
+    "busyMinutes": 376.6876,
+    "tokensPerBusyMinute": 58403.83384,
+    "estimatedCacheSavings": 8.26468
+  },
+  "deltas": {
+    "totalTokens": 0.5625,
+    "cost": 0.422164,
+    "sessions": 8,
+    "prompts": 13.666667,
+    "outputTokens": 0.624208,
+    "cacheHitRate": -0.001195,
+    "reasoningShare": -0.047725,
+    "medianFirstTokenMs": -0.372114,
+    "tokensPerPrompt": -0.893466
+  },
+  "series": {
+    "bucket": "hour",
+    "points": [
+      {
+        "t": 1797980400000,
+        "label": "00:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1797984000000,
+        "label": "01:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1797987600000,
+        "label": "02:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1797991200000,
+        "label": "03:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1797994800000,
+        "label": "04:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1797998400000,
+        "label": "05:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1798002000000,
+        "label": "06:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1798005600000,
+        "label": "07:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1798009200000,
+        "label": "08:00",
+        "totalTokens": 440000,
+        "inputTokens": 17196,
+        "outputTokens": 13323,
+        "reasoningTokens": 7632,
+        "cacheReadTokens": 397004,
+        "cacheWriteTokens": 4845,
+        "cost": 0,
+        "sessions": 1,
+        "prompts": 1,
+        "steps": 5,
+        "toolCalls": 9,
+        "avgFirstTokenMs": 350
+      },
+      {
+        "t": 1798012800000,
+        "label": "09:00",
+        "totalTokens": 660000,
+        "inputTokens": 26884,
+        "outputTokens": 20115,
+        "reasoningTokens": 12157,
+        "cacheReadTokens": 593779,
+        "cacheWriteTokens": 7065,
+        "cost": 0,
+        "sessions": 1,
+        "prompts": 2,
+        "steps": 6,
+        "toolCalls": 8,
+        "avgFirstTokenMs": 406.666667
+      },
+      {
+        "t": 1798016400000,
+        "label": "10:00",
+        "totalTokens": 2118680,
+        "inputTokens": 87241,
+        "outputTokens": 68151,
+        "reasoningTokens": 33945,
+        "cacheReadTokens": 1906341,
+        "cacheWriteTokens": 23002,
+        "cost": 0.649085,
+        "sessions": 1,
+        "prompts": 4,
+        "steps": 13,
+        "toolCalls": 21,
+        "avgFirstTokenMs": 251.384615
+      },
+      {
+        "t": 1798020000000,
+        "label": "11:00",
+        "totalTokens": 1841320,
+        "inputTokens": 75965,
+        "outputTokens": 55561,
+        "reasoningTokens": 28491,
+        "cacheReadTokens": 1661823,
+        "cacheWriteTokens": 19480,
+        "cost": 0.54551,
+        "sessions": 1,
+        "prompts": 2,
+        "steps": 11,
+        "toolCalls": 21,
+        "avgFirstTokenMs": 252.545455
+      },
+      {
+        "t": 1798023600000,
+        "label": "12:00",
+        "totalTokens": 740125,
+        "inputTokens": 29695,
+        "outputTokens": 21997,
+        "reasoningTokens": 12865,
+        "cacheReadTokens": 667800,
+        "cacheWriteTokens": 7768,
+        "cost": 0.144046,
+        "sessions": 1,
+        "prompts": 1,
+        "steps": 4,
+        "toolCalls": 4,
+        "avgFirstTokenMs": 541
+      },
+      {
+        "t": 1798027200000,
+        "label": "13:00",
+        "totalTokens": 1679875,
+        "inputTokens": 70127,
+        "outputTokens": 55777,
+        "reasoningTokens": 28130,
+        "cacheReadTokens": 1505882,
+        "cacheWriteTokens": 19959,
+        "cost": 0.339556,
+        "sessions": 1,
+        "prompts": 2,
+        "steps": 10,
+        "toolCalls": 19,
+        "avgFirstTokenMs": 545.1
+      },
+      {
+        "t": 1798030800000,
+        "label": "14:00",
+        "totalTokens": 607753,
+        "inputTokens": 26120,
+        "outputTokens": 18646,
+        "reasoningTokens": 10567,
+        "cacheReadTokens": 545671,
+        "cacheWriteTokens": 6749,
+        "cost": 0.074229,
+        "sessions": 1,
+        "prompts": 2,
+        "steps": 5,
+        "toolCalls": 6,
+        "avgFirstTokenMs": 359.2
+      },
+      {
+        "t": 1798034400000,
+        "label": "15:00",
+        "totalTokens": 492247,
+        "inputTokens": 21910,
+        "outputTokens": 15617,
+        "reasoningTokens": 8911,
+        "cacheReadTokens": 442181,
+        "cacheWriteTokens": 3628,
+        "cost": 0.060965,
+        "sessions": 1,
+        "prompts": 0,
+        "steps": 4,
+        "toolCalls": 5,
+        "avgFirstTokenMs": 408.25
+      },
+      {
+        "t": 1798038000000,
+        "label": "16:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1798041600000,
+        "label": "17:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      },
+      {
+        "t": 1798045200000,
+        "label": "18:00",
+        "totalTokens": 1629625,
+        "inputTokens": 67477,
+        "outputTokens": 50107,
+        "reasoningTokens": 25124,
+        "cacheReadTokens": 1470918,
+        "cacheWriteTokens": 15999,
+        "cost": 0.132705,
+        "sessions": 1,
+        "prompts": 2,
+        "steps": 10,
+        "toolCalls": 17,
+        "avgFirstTokenMs": 376.9
+      },
+      {
+        "t": 1798048800000,
+        "label": "19:00",
+        "totalTokens": 350375,
+        "inputTokens": 14469,
+        "outputTokens": 10596,
+        "reasoningTokens": 5128,
+        "cacheReadTokens": 316887,
+        "cacheWriteTokens": 3295,
+        "cost": 0.028099,
+        "sessions": 1,
+        "prompts": 0,
+        "steps": 2,
+        "toolCalls": 2,
+        "avgFirstTokenMs": 331.5
+      },
+      {
+        "t": 1798052400000,
+        "label": "20:00",
+        "totalTokens": 3960000,
+        "inputTokens": 159406,
+        "outputTokens": 124173,
+        "reasoningTokens": 69696,
+        "cacheReadTokens": 3565865,
+        "cacheWriteTokens": 40860,
+        "cost": 0.205983,
+        "sessions": 2,
+        "prompts": 9,
+        "steps": 30,
+        "toolCalls": 37,
+        "avgFirstTokenMs": 330.066667
+      },
+      {
+        "t": 1798056000000,
+        "label": "21:00",
+        "totalTokens": 2734890,
+        "inputTokens": 111412,
+        "outputTokens": 85186,
+        "reasoningTokens": 44381,
+        "cacheReadTokens": 2463573,
+        "cacheWriteTokens": 30338,
+        "cost": 0.323508,
+        "sessions": 2,
+        "prompts": 7,
+        "steps": 21,
+        "toolCalls": 30,
+        "avgFirstTokenMs": 354.333333
+      },
+      {
+        "t": 1798059600000,
+        "label": "22:00",
+        "totalTokens": 4745110,
+        "inputTokens": 194453,
+        "outputTokens": 148720,
+        "reasoningTokens": 81704,
+        "cacheReadTokens": 4269790,
+        "cacheWriteTokens": 50443,
+        "cost": 1.409309,
+        "sessions": 3,
+        "prompts": 12,
+        "steps": 37,
+        "toolCalls": 57,
+        "avgFirstTokenMs": 398.457143
+      },
+      {
+        "t": 1798063200000,
+        "label": "23:00",
+        "totalTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "cost": 0,
+        "sessions": 0,
+        "prompts": 0,
+        "steps": 0,
+        "toolCalls": 0,
+        "avgFirstTokenMs": null
+      }
+    ]
+  },
+  "hourly": [
+    {
+      "hour": 0,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 1,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 2,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 3,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 4,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 5,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 6,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 7,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 8,
+      "totalTokens": 440000,
+      "inputTokens": 17196,
+      "outputTokens": 13323,
+      "reasoningTokens": 7632,
+      "cacheReadTokens": 397004,
+      "cacheWriteTokens": 4845,
+      "steps": 5,
+      "prompts": 1
+    },
+    {
+      "hour": 9,
+      "totalTokens": 660000,
+      "inputTokens": 26884,
+      "outputTokens": 20115,
+      "reasoningTokens": 12157,
+      "cacheReadTokens": 593779,
+      "cacheWriteTokens": 7065,
+      "steps": 6,
+      "prompts": 2
+    },
+    {
+      "hour": 10,
+      "totalTokens": 2118680,
+      "inputTokens": 87241,
+      "outputTokens": 68151,
+      "reasoningTokens": 33945,
+      "cacheReadTokens": 1906341,
+      "cacheWriteTokens": 23002,
+      "steps": 13,
+      "prompts": 4
+    },
+    {
+      "hour": 11,
+      "totalTokens": 1841320,
+      "inputTokens": 75965,
+      "outputTokens": 55561,
+      "reasoningTokens": 28491,
+      "cacheReadTokens": 1661823,
+      "cacheWriteTokens": 19480,
+      "steps": 11,
+      "prompts": 2
+    },
+    {
+      "hour": 12,
+      "totalTokens": 740125,
+      "inputTokens": 29695,
+      "outputTokens": 21997,
+      "reasoningTokens": 12865,
+      "cacheReadTokens": 667800,
+      "cacheWriteTokens": 7768,
+      "steps": 4,
+      "prompts": 1
+    },
+    {
+      "hour": 13,
+      "totalTokens": 1679875,
+      "inputTokens": 70127,
+      "outputTokens": 55777,
+      "reasoningTokens": 28130,
+      "cacheReadTokens": 1505882,
+      "cacheWriteTokens": 19959,
+      "steps": 10,
+      "prompts": 2
+    },
+    {
+      "hour": 14,
+      "totalTokens": 607753,
+      "inputTokens": 26120,
+      "outputTokens": 18646,
+      "reasoningTokens": 10567,
+      "cacheReadTokens": 545671,
+      "cacheWriteTokens": 6749,
+      "steps": 5,
+      "prompts": 2
+    },
+    {
+      "hour": 15,
+      "totalTokens": 492247,
+      "inputTokens": 21910,
+      "outputTokens": 15617,
+      "reasoningTokens": 8911,
+      "cacheReadTokens": 442181,
+      "cacheWriteTokens": 3628,
+      "steps": 4,
+      "prompts": 0
+    },
+    {
+      "hour": 16,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 17,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    },
+    {
+      "hour": 18,
+      "totalTokens": 1629625,
+      "inputTokens": 67477,
+      "outputTokens": 50107,
+      "reasoningTokens": 25124,
+      "cacheReadTokens": 1470918,
+      "cacheWriteTokens": 15999,
+      "steps": 10,
+      "prompts": 2
+    },
+    {
+      "hour": 19,
+      "totalTokens": 350375,
+      "inputTokens": 14469,
+      "outputTokens": 10596,
+      "reasoningTokens": 5128,
+      "cacheReadTokens": 316887,
+      "cacheWriteTokens": 3295,
+      "steps": 2,
+      "prompts": 0
+    },
+    {
+      "hour": 20,
+      "totalTokens": 3960000,
+      "inputTokens": 159406,
+      "outputTokens": 124173,
+      "reasoningTokens": 69696,
+      "cacheReadTokens": 3565865,
+      "cacheWriteTokens": 40860,
+      "steps": 30,
+      "prompts": 9
+    },
+    {
+      "hour": 21,
+      "totalTokens": 2734890,
+      "inputTokens": 111412,
+      "outputTokens": 85186,
+      "reasoningTokens": 44381,
+      "cacheReadTokens": 2463573,
+      "cacheWriteTokens": 30338,
+      "steps": 21,
+      "prompts": 7
+    },
+    {
+      "hour": 22,
+      "totalTokens": 4745110,
+      "inputTokens": 194453,
+      "outputTokens": 148720,
+      "reasoningTokens": 81704,
+      "cacheReadTokens": 4269790,
+      "cacheWriteTokens": 50443,
+      "steps": 37,
+      "prompts": 12
+    },
+    {
+      "hour": 23,
+      "totalTokens": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "steps": 0,
+      "prompts": 0
+    }
+  ],
+  "weekly": [
+    {
+      "weekday": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "totalTokens": 22000000,
+      "steps": 158
+    },
+    {
+      "weekday": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "totalTokens": 0,
+      "steps": 0
+    }
+  ],
+  "heatmap": [
+    {
+      "weekday": 0,
+      "hour": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 2,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 6,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 7,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 8,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 9,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 10,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 11,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 12,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 13,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 14,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 15,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 16,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 17,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 18,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 19,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 20,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 21,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 22,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 0,
+      "hour": 23,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 2,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 6,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 7,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 8,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 9,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 10,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 11,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 12,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 13,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 14,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 15,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 16,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 17,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 18,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 19,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 20,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 21,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 22,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 23,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 2,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 6,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 7,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 8,
+      "totalTokens": 440000,
+      "steps": 5
+    },
+    {
+      "weekday": 2,
+      "hour": 9,
+      "totalTokens": 660000,
+      "steps": 6
+    },
+    {
+      "weekday": 2,
+      "hour": 10,
+      "totalTokens": 2118680,
+      "steps": 13
+    },
+    {
+      "weekday": 2,
+      "hour": 11,
+      "totalTokens": 1841320,
+      "steps": 11
+    },
+    {
+      "weekday": 2,
+      "hour": 12,
+      "totalTokens": 740125,
+      "steps": 4
+    },
+    {
+      "weekday": 2,
+      "hour": 13,
+      "totalTokens": 1679875,
+      "steps": 10
+    },
+    {
+      "weekday": 2,
+      "hour": 14,
+      "totalTokens": 607753,
+      "steps": 5
+    },
+    {
+      "weekday": 2,
+      "hour": 15,
+      "totalTokens": 492247,
+      "steps": 4
+    },
+    {
+      "weekday": 2,
+      "hour": 16,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 17,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 18,
+      "totalTokens": 1629625,
+      "steps": 10
+    },
+    {
+      "weekday": 2,
+      "hour": 19,
+      "totalTokens": 350375,
+      "steps": 2
+    },
+    {
+      "weekday": 2,
+      "hour": 20,
+      "totalTokens": 3960000,
+      "steps": 30
+    },
+    {
+      "weekday": 2,
+      "hour": 21,
+      "totalTokens": 2734890,
+      "steps": 21
+    },
+    {
+      "weekday": 2,
+      "hour": 22,
+      "totalTokens": 4745110,
+      "steps": 37
+    },
+    {
+      "weekday": 2,
+      "hour": 23,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 2,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 6,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 7,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 8,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 9,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 10,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 11,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 12,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 13,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 14,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 15,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 16,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 17,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 18,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 19,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 20,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 21,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 22,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 23,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 2,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 6,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 7,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 8,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 9,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 10,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 11,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 12,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 13,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 14,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 15,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 16,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 17,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 18,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 19,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 20,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 21,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 22,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 23,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 2,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 6,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 7,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 8,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 9,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 10,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 11,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 12,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 13,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 14,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 15,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 16,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 17,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 18,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 19,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 20,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 21,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 22,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 23,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 0,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 1,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 2,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 3,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 4,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 5,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 6,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 7,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 8,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 9,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 10,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 11,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 12,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 13,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 14,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 15,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 16,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 17,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 18,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 19,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 20,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 21,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 22,
+      "totalTokens": 0,
+      "steps": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 23,
+      "totalTokens": 0,
+      "steps": 0
+    }
+  ],
+  "models": [
+    {
+      "id": "deepseek-v4.1-flash",
+      "providerID": "opencode-go",
+      "variant": "max",
+      "name": "DeepSeek V4.1 Flash",
+      "shortName": "V4.1 Flash",
+      "isFree": false,
+      "steps": 64,
+      "sessions": 3,
+      "share": 0.38,
+      "totalTokens": 8360000,
+      "inputTokens": 339543,
+      "outputTokens": 261430,
+      "reasoningTokens": 144043,
+      "cacheReadTokens": 7527008,
+      "cacheWriteTokens": 87976,
+      "cost": 0.433404,
+      "cacheHitRate": 0.946255,
+      "reasoningShare": 0.355247,
+      "tokensPerStep": 130625,
+      "avgFirstTokenMs": 326.936508,
+      "toolCalls": 86,
+      "toolSuccessRate": 0.976744
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "providerID": "opencode-go",
+      "variant": "default",
+      "name": "Claude Haiku 5.5",
+      "shortName": "Haiku 5.5",
+      "isFree": false,
+      "steps": 24,
+      "sessions": 1,
+      "share": 0.18,
+      "totalTokens": 3960000,
+      "inputTokens": 163206,
+      "outputTokens": 123712,
+      "reasoningTokens": 62436,
+      "cacheReadTokens": 3568164,
+      "cacheWriteTokens": 42482,
+      "cost": 1.194595,
+      "cacheHitRate": 0.945497,
+      "reasoningShare": 0.335411,
+      "tokensPerStep": 165000,
+      "avgFirstTokenMs": 251.916667,
+      "toolCalls": 42,
+      "toolSuccessRate": 0.97619
+    },
+    {
+      "id": "gpt-6-luna",
+      "providerID": "opencode-go",
+      "variant": "default",
+      "name": "GPT-6 Luna",
+      "shortName": "GPT-6 Luna",
+      "isFree": false,
+      "steps": 24,
+      "sessions": 2,
+      "share": 0.14,
+      "totalTokens": 3080000,
+      "inputTokens": 125728,
+      "outputTokens": 96649,
+      "reasoningTokens": 51738,
+      "cacheReadTokens": 2772220,
+      "cacheWriteTokens": 33665,
+      "cost": 1.505396,
+      "cacheHitRate": 0.94563,
+      "reasoningShare": 0.348669,
+      "tokensPerStep": 128333.333333,
+      "avgFirstTokenMs": 464.869565,
+      "toolCalls": 38,
+      "toolSuccessRate": 1
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "providerID": "opencode-go",
+      "variant": "default",
+      "name": "DeepSeek V4 Pro",
+      "shortName": "V4 Pro",
+      "isFree": false,
+      "steps": 14,
+      "sessions": 1,
+      "share": 0.11,
+      "totalTokens": 2420000,
+      "inputTokens": 99822,
+      "outputTokens": 77774,
+      "reasoningTokens": 40995,
+      "cacheReadTokens": 2173682,
+      "cacheWriteTokens": 27727,
+      "cost": 0.483602,
+      "cacheHitRate": 0.944574,
+      "reasoningShare": 0.345166,
+      "tokensPerStep": 172857.142857,
+      "avgFirstTokenMs": 543.928571,
+      "toolCalls": 23,
+      "toolSuccessRate": 1
+    },
+    {
+      "id": "qwen/qwen4-35b-a3b",
+      "providerID": "nvidia",
+      "variant": "default",
+      "name": "Qwen4 35B A3B",
+      "shortName": "Qwen4 35B",
+      "isFree": false,
+      "steps": 12,
+      "sessions": 1,
+      "share": 0.09,
+      "totalTokens": 1980000,
+      "inputTokens": 81946,
+      "outputTokens": 60703,
+      "reasoningTokens": 30252,
+      "cacheReadTokens": 1787805,
+      "cacheWriteTokens": 19294,
+      "cost": 0.160804,
+      "cacheHitRate": 0.946407,
+      "reasoningShare": 0.332604,
+      "tokensPerStep": 165000,
+      "avgFirstTokenMs": 369.333333,
+      "toolCalls": 19,
+      "toolSuccessRate": 0.947368
+    },
+    {
+      "id": "muse-ember-1.1",
+      "providerID": "opencode-go",
+      "variant": "default",
+      "name": "Muse Ember 1.1",
+      "shortName": "Ember 1.1",
+      "isFree": false,
+      "steps": 9,
+      "sessions": 1,
+      "share": 0.05,
+      "totalTokens": 1100000,
+      "inputTokens": 48030,
+      "outputTokens": 34263,
+      "reasoningTokens": 19478,
+      "cacheReadTokens": 987852,
+      "cacheWriteTokens": 10377,
+      "cost": 0.135194,
+      "cacheHitRate": 0.944175,
+      "reasoningShare": 0.362442,
+      "tokensPerStep": 122222.222222,
+      "avgFirstTokenMs": 381,
+      "toolCalls": 11,
+      "toolSuccessRate": 1
+    },
+    {
+      "id": "beam-contributor",
+      "providerID": "opencode",
+      "variant": "default",
+      "name": "Beam Contributor",
+      "shortName": "Beam",
+      "isFree": true,
+      "steps": 6,
+      "sessions": 1,
+      "share": 0.03,
+      "totalTokens": 660000,
+      "inputTokens": 26884,
+      "outputTokens": 20115,
+      "reasoningTokens": 12157,
+      "cacheReadTokens": 593779,
+      "cacheWriteTokens": 7065,
+      "cost": 0,
+      "cacheHitRate": 0.945918,
+      "reasoningShare": 0.376704,
+      "tokensPerStep": 110000,
+      "avgFirstTokenMs": 406.666667,
+      "toolCalls": 8,
+      "toolSuccessRate": 1
+    },
+    {
+      "id": "hy4-flash-free",
+      "providerID": "opencode",
+      "variant": "default",
+      "name": "HY4 Flash",
+      "shortName": "HY4",
+      "isFree": true,
+      "steps": 5,
+      "sessions": 1,
+      "share": 0.02,
+      "totalTokens": 440000,
+      "inputTokens": 17196,
+      "outputTokens": 13323,
+      "reasoningTokens": 7632,
+      "cacheReadTokens": 397004,
+      "cacheWriteTokens": 4845,
+      "cost": 0,
+      "cacheHitRate": 0.947402,
+      "reasoningShare": 0.364209,
+      "tokensPerStep": 88000,
+      "avgFirstTokenMs": 350,
+      "toolCalls": 9,
+      "toolSuccessRate": 1
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_botanica",
+      "name": "botanica-api",
+      "sessions": 3,
+      "totalTokens": 5500000,
+      "cost": 1.988998,
+      "share": 0.25,
+      "lastActiveAt": 1798061432824
+    },
+    {
+      "id": "proj_cauce_ios",
+      "name": "cauce-ios",
+      "sessions": 2,
+      "totalTokens": 4840000,
+      "cost": 0.227421,
+      "share": 0.22,
+      "lastActiveAt": 1798061827103
+    },
+    {
+      "id": "proj_panel_kiosko",
+      "name": "panel-kiosko",
+      "sessions": 2,
+      "totalTokens": 3960000,
+      "cost": 0.205983,
+      "share": 0.18,
+      "lastActiveAt": 1798055661556
+    },
+    {
+      "id": "proj_estudio_cbn",
+      "name": "estudio-cbn",
+      "sessions": 1,
+      "totalTokens": 3960000,
+      "cost": 1.194595,
+      "share": 0.18,
+      "lastActiveAt": 1798021474895
+    },
+    {
+      "id": "proj_motor_rutas",
+      "name": "motor-rutas",
+      "sessions": 1,
+      "totalTokens": 1980000,
+      "cost": 0.160804,
+      "share": 0.09,
+      "lastActiveAt": 1798049052532
+    },
+    {
+      "id": "proj_huerto_urbano",
+      "name": "huerto-urbano",
+      "sessions": 1,
+      "totalTokens": 1100000,
+      "cost": 0.135194,
+      "share": 0.05,
+      "lastActiveAt": 1798034908211
+    },
+    {
+      "id": "proj_radio_taller",
+      "name": "radio-taller",
+      "sessions": 1,
+      "totalTokens": 660000,
+      "cost": 0,
+      "share": 0.03,
+      "lastActiveAt": 1798014890295
+    }
+  ],
+  "tools": [
+    {
+      "name": "shell",
+      "calls": 75,
+      "succeeded": 75,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.317797,
+      "avgDurationMs": 1370.56
+    },
+    {
+      "name": "read",
+      "calls": 38,
+      "succeeded": 36,
+      "failed": 2,
+      "successRate": 0.947368,
+      "share": 0.161017,
+      "avgDurationMs": 118.421053
+    },
+    {
+      "name": "edit",
+      "calls": 29,
+      "succeeded": 29,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.122881,
+      "avgDurationMs": 293.793103
+    },
+    {
+      "name": "grep",
+      "calls": 23,
+      "succeeded": 23,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.097458,
+      "avgDurationMs": 400.652174
+    },
+    {
+      "name": "glob",
+      "calls": 13,
+      "succeeded": 13,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.055085,
+      "avgDurationMs": 82.538462
+    },
+    {
+      "name": "write",
+      "calls": 12,
+      "succeeded": 12,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.050847,
+      "avgDurationMs": 394.166667
+    },
+    {
+      "name": "execute",
+      "calls": 9,
+      "succeeded": 9,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.038136,
+      "avgDurationMs": 2456
+    },
+    {
+      "name": "task",
+      "calls": 9,
+      "succeeded": 8,
+      "failed": 1,
+      "successRate": 0.888889,
+      "share": 0.038136,
+      "avgDurationMs": 19637.222222
+    },
+    {
+      "name": "webfetch",
+      "calls": 9,
+      "succeeded": 9,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.038136,
+      "avgDurationMs": 1769
+    },
+    {
+      "name": "subagent",
+      "calls": 7,
+      "succeeded": 7,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.029661,
+      "avgDurationMs": 28633.857143
+    },
+    {
+      "name": "websearch",
+      "calls": 7,
+      "succeeded": 7,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.029661,
+      "avgDurationMs": 2960.428571
+    },
+    {
+      "name": "patch",
+      "calls": 3,
+      "succeeded": 2,
+      "failed": 1,
+      "successRate": 0.666667,
+      "share": 0.012712,
+      "avgDurationMs": 232
+    },
+    {
+      "name": "skill",
+      "calls": 2,
+      "succeeded": 2,
+      "failed": 0,
+      "successRate": 1,
+      "share": 0.008475,
+      "avgDurationMs": 145.5
+    }
+  ],
+  "sessions": [
+    {
+      "id": "ses_demo_live",
+      "title": "Refinar transición de la sesión en iOS",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max",
+        "name": "DeepSeek V4.1 Flash",
+        "shortName": "V4.1 Flash"
+      },
+      "project": {
+        "id": "proj_cauce_ios",
+        "name": "cauce-ios"
+      },
+      "startedAt": 1798057289110,
+      "updatedAt": 1798061955000,
+      "durationMs": 4665890,
+      "busyMs": 4710890,
+      "prompts": 11,
+      "steps": 34,
+      "toolCalls": 49,
+      "toolSucceeded": 48,
+      "toolFailed": 1,
+      "totalTokens": 4400000,
+      "inputTokens": 180137,
+      "outputTokens": 137257,
+      "reasoningTokens": 74347,
+      "cacheReadTokens": 3961143,
+      "cacheWriteTokens": 47116,
+      "cost": 0.227421,
+      "cacheHitRate": 0.945742,
+      "reasoningShare": 0.35135,
+      "avgFirstTokenMs": 324.090909,
+      "outputSpeed": 48.166882,
+      "status": "active",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0003",
+      "title": "Migrar checkout a Stripe",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default",
+        "name": "GPT-6 Luna",
+        "shortName": "GPT-6 Luna"
+      },
+      "project": {
+        "id": "proj_botanica",
+        "name": "botanica-api"
+      },
+      "startedAt": 1798059112910,
+      "updatedAt": 1798061520000,
+      "durationMs": 2407090,
+      "busyMs": 2407090,
+      "prompts": 5,
+      "steps": 16,
+      "toolCalls": 25,
+      "toolSucceeded": 25,
+      "toolFailed": 0,
+      "totalTokens": 2080000,
+      "inputTokens": 85908,
+      "outputTokens": 65900,
+      "reasoningTokens": 32715,
+      "cacheReadTokens": 1872256,
+      "cacheWriteTokens": 23221,
+      "cost": 1.008939,
+      "cacheHitRate": 0.944923,
+      "reasoningShare": 0.331745,
+      "avgFirstTokenMs": 458.666667,
+      "outputSpeed": 43.105634,
+      "status": "completed",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0004",
+      "title": "Buscar referencias de Stripe en el código",
+      "agent": "general",
+      "model": {
+        "id": "gpt-6-luna",
+        "providerID": "opencode-go",
+        "variant": "default",
+        "name": "GPT-6 Luna",
+        "shortName": "GPT-6 Luna"
+      },
+      "project": {
+        "id": "proj_botanica",
+        "name": "botanica-api"
+      },
+      "startedAt": 1798060110704,
+      "updatedAt": 1798061280000,
+      "durationMs": 1169296,
+      "busyMs": 1169296,
+      "prompts": 3,
+      "steps": 8,
+      "toolCalls": 13,
+      "toolSucceeded": 13,
+      "toolFailed": 0,
+      "totalTokens": 1000000,
+      "inputTokens": 39820,
+      "outputTokens": 30749,
+      "reasoningTokens": 19023,
+      "cacheReadTokens": 899964,
+      "cacheWriteTokens": 10444,
+      "cost": 0.496457,
+      "cacheHitRate": 0.947103,
+      "reasoningShare": 0.382203,
+      "avgFirstTokenMs": 476.5,
+      "outputSpeed": 44.916321,
+      "status": "completed",
+      "parentID": "ses_demo_0003",
+      "isSubagent": true
+    },
+    {
+      "id": "ses_demo_0001",
+      "title": "Optimizar consultas del panel de flota",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max",
+        "name": "DeepSeek V4.1 Flash",
+        "shortName": "V4.1 Flash"
+      },
+      "project": {
+        "id": "proj_panel_kiosko",
+        "name": "panel-kiosko"
+      },
+      "startedAt": 1798053401197,
+      "updatedAt": 1798055700000,
+      "durationMs": 2298803,
+      "busyMs": 2298803,
+      "prompts": 5,
+      "steps": 18,
+      "toolCalls": 19,
+      "toolSucceeded": 19,
+      "toolFailed": 0,
+      "totalTokens": 2200000,
+      "inputTokens": 88735,
+      "outputTokens": 69521,
+      "reasoningTokens": 39322,
+      "cacheReadTokens": 1980093,
+      "cacheWriteTokens": 22329,
+      "cost": 0.115015,
+      "cacheHitRate": 0.946889,
+      "reasoningShare": 0.361273,
+      "avgFirstTokenMs": 333.166667,
+      "outputSpeed": 50.391958,
+      "status": "completed",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0002",
+      "title": "Revisar índices de la base de datos",
+      "agent": "explore",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max",
+        "name": "DeepSeek V4.1 Flash",
+        "shortName": "V4.1 Flash"
+      },
+      "project": {
+        "id": "proj_panel_kiosko",
+        "name": "panel-kiosko"
+      },
+      "startedAt": 1798053476211,
+      "updatedAt": 1798055280000,
+      "durationMs": 1803789,
+      "busyMs": 1803789,
+      "prompts": 4,
+      "steps": 12,
+      "toolCalls": 18,
+      "toolSucceeded": 17,
+      "toolFailed": 1,
+      "totalTokens": 1760000,
+      "inputTokens": 70671,
+      "outputTokens": 54652,
+      "reasoningTokens": 30374,
+      "cacheReadTokens": 1585772,
+      "cacheWriteTokens": 18531,
+      "cost": 0.090968,
+      "cacheHitRate": 0.946744,
+      "reasoningShare": 0.357232,
+      "avgFirstTokenMs": 325.416667,
+      "outputSpeed": 49.663559,
+      "status": "completed",
+      "parentID": "ses_demo_0001",
+      "isSubagent": true
+    },
+    {
+      "id": "ses_demo_0007",
+      "title": "Optimizar cálculo de rutas",
+      "agent": "build",
+      "model": {
+        "id": "qwen/qwen4-35b-a3b",
+        "providerID": "nvidia",
+        "variant": "default",
+        "name": "Qwen4 35B A3B",
+        "shortName": "Qwen4 35B"
+      },
+      "project": {
+        "id": "proj_motor_rutas",
+        "name": "motor-rutas"
+      },
+      "startedAt": 1798047331816,
+      "updatedAt": 1798049100000,
+      "durationMs": 1768184,
+      "busyMs": 1768184,
+      "prompts": 2,
+      "steps": 12,
+      "toolCalls": 19,
+      "toolSucceeded": 18,
+      "toolFailed": 1,
+      "totalTokens": 1980000,
+      "inputTokens": 81946,
+      "outputTokens": 60703,
+      "reasoningTokens": 30252,
+      "cacheReadTokens": 1787805,
+      "cacheWriteTokens": 19294,
+      "cost": 0.160804,
+      "cacheHitRate": 0.946407,
+      "reasoningShare": 0.332604,
+      "avgFirstTokenMs": 369.333333,
+      "outputSpeed": 54.379929,
+      "status": "interrupted",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0008",
+      "title": "Añadir alertas de riego",
+      "agent": "general",
+      "model": {
+        "id": "muse-ember-1.1",
+        "providerID": "opencode-go",
+        "variant": "default",
+        "name": "Muse Ember 1.1",
+        "shortName": "Ember 1.1"
+      },
+      "project": {
+        "id": "proj_huerto_urbano",
+        "name": "huerto-urbano"
+      },
+      "startedAt": 1798033798954,
+      "updatedAt": 1798035000000,
+      "durationMs": 1201046,
+      "busyMs": 1201046,
+      "prompts": 2,
+      "steps": 9,
+      "toolCalls": 11,
+      "toolSucceeded": 11,
+      "toolFailed": 0,
+      "totalTokens": 1100000,
+      "inputTokens": 48030,
+      "outputTokens": 34263,
+      "reasoningTokens": 19478,
+      "cacheReadTokens": 987852,
+      "cacheWriteTokens": 10377,
+      "cost": 0.135194,
+      "cacheHitRate": 0.944175,
+      "reasoningShare": 0.362442,
+      "avgFirstTokenMs": 381,
+      "outputSpeed": 47.317757,
+      "status": "completed",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0006",
+      "title": "Script de migración de socios",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4-pro",
+        "providerID": "opencode-go",
+        "variant": "default",
+        "name": "DeepSeek V4 Pro",
+        "shortName": "V4 Pro"
+      },
+      "project": {
+        "id": "proj_botanica",
+        "name": "botanica-api"
+      },
+      "startedAt": 1798026503836,
+      "updatedAt": 1798029300000,
+      "durationMs": 2796164,
+      "busyMs": 2796164,
+      "prompts": 3,
+      "steps": 14,
+      "toolCalls": 23,
+      "toolSucceeded": 23,
+      "toolFailed": 0,
+      "totalTokens": 2420000,
+      "inputTokens": 99822,
+      "outputTokens": 77774,
+      "reasoningTokens": 40995,
+      "cacheReadTokens": 2173682,
+      "cacheWriteTokens": 27727,
+      "cost": 0.483602,
+      "cacheHitRate": 0.944574,
+      "reasoningShare": 0.345166,
+      "avgFirstTokenMs": 543.928571,
+      "outputSpeed": 44.030706,
+      "status": "completed",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0005",
+      "title": "Rediseño del panel de flota",
+      "agent": "build",
+      "model": {
+        "id": "claude-haiku-5-5",
+        "providerID": "opencode-go",
+        "variant": "default",
+        "name": "Claude Haiku 5.5",
+        "shortName": "Haiku 5.5"
+      },
+      "project": {
+        "id": "proj_estudio_cbn",
+        "name": "estudio-cbn"
+      },
+      "startedAt": 1798018242559,
+      "updatedAt": 1798021500000,
+      "durationMs": 3257441,
+      "busyMs": 3257441,
+      "prompts": 6,
+      "steps": 24,
+      "toolCalls": 42,
+      "toolSucceeded": 41,
+      "toolFailed": 1,
+      "totalTokens": 3960000,
+      "inputTokens": 163206,
+      "outputTokens": 123712,
+      "reasoningTokens": 62436,
+      "cacheReadTokens": 3568164,
+      "cacheWriteTokens": 42482,
+      "cost": 1.194595,
+      "cacheHitRate": 0.945497,
+      "reasoningShare": 0.335411,
+      "avgFirstTokenMs": 251.916667,
+      "outputSpeed": 60.597991,
+      "status": "completed",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0009",
+      "title": "Ajustar mezclador de audio",
+      "agent": "build",
+      "model": {
+        "id": "beam-contributor",
+        "providerID": "opencode",
+        "variant": "default",
+        "name": "Beam Contributor",
+        "shortName": "Beam"
+      },
+      "project": {
+        "id": "proj_radio_taller",
+        "name": "radio-taller"
+      },
+      "startedAt": 1798014179783,
+      "updatedAt": 1798014900000,
+      "durationMs": 720217,
+      "busyMs": 720217,
+      "prompts": 2,
+      "steps": 6,
+      "toolCalls": 8,
+      "toolSucceeded": 8,
+      "toolFailed": 0,
+      "totalTokens": 660000,
+      "inputTokens": 26884,
+      "outputTokens": 20115,
+      "reasoningTokens": 12157,
+      "cacheReadTokens": 593779,
+      "cacheWriteTokens": 7065,
+      "cost": 0,
+      "cacheHitRate": 0.945918,
+      "reasoningShare": 0.376704,
+      "avgFirstTokenMs": 406.666667,
+      "outputSpeed": 47.782197,
+      "status": "completed",
+      "parentID": null,
+      "isSubagent": false
+    },
+    {
+      "id": "ses_demo_0010",
+      "title": "Actualizar iconos de la app",
+      "agent": "explore",
+      "model": {
+        "id": "hy4-flash-free",
+        "providerID": "opencode",
+        "variant": "default",
+        "name": "HY4 Flash",
+        "shortName": "HY4"
+      },
+      "project": {
+        "id": "proj_cauce_ios",
+        "name": "cauce-ios"
+      },
+      "startedAt": 1798011431664,
+      "updatedAt": 1798011900000,
+      "durationMs": 468336,
+      "busyMs": 468336,
+      "prompts": 1,
+      "steps": 5,
+      "toolCalls": 9,
+      "toolSucceeded": 9,
+      "toolFailed": 0,
+      "totalTokens": 440000,
+      "inputTokens": 17196,
+      "outputTokens": 13323,
+      "reasoningTokens": 7632,
+      "cacheReadTokens": 397004,
+      "cacheWriteTokens": 4845,
+      "cost": 0,
+      "cacheHitRate": 0.947402,
+      "reasoningShare": 0.364209,
+      "avgFirstTokenMs": 350,
+      "outputSpeed": 48.181829,
+      "status": "completed",
+      "parentID": null,
+      "isSubagent": false
+    }
+  ],
+  "sessionTotal": 11,
+  "active": [
+    {
+      "id": "ses_demo_live",
+      "title": "Refinar transición de la sesión en iOS",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max",
+        "name": "DeepSeek V4.1 Flash",
+        "shortName": "V4.1 Flash"
+      },
+      "project": {
+        "id": "proj_cauce_ios",
+        "name": "cauce-ios"
+      },
+      "startedAt": 1798057289110,
+      "updatedAt": 1798061955000,
+      "durationMs": 4665890,
+      "busyMs": 4710890,
+      "prompts": 11,
+      "steps": 34,
+      "toolCalls": 49,
+      "toolSucceeded": 48,
+      "toolFailed": 1,
+      "totalTokens": 4400000,
+      "inputTokens": 180137,
+      "outputTokens": 137257,
+      "reasoningTokens": 74347,
+      "cacheReadTokens": 3961143,
+      "cacheWriteTokens": 47116,
+      "cost": 0.227421,
+      "cacheHitRate": 0.945742,
+      "reasoningShare": 0.35135,
+      "avgFirstTokenMs": 324.090909,
+      "outputSpeed": 48.166882,
+      "status": "active",
+      "parentID": null,
+      "isSubagent": false
+    }
+  ],
+  "insights": [
+    {
+      "id": "cache",
+      "tone": "positive",
+      "title": "El 94,6 % de tu entrada vino de la caché",
+      "detail": "Cada token de entrada se apoyó en 17,4 leídos de caché. Sin ella habrías procesado unas 18,4× más entrada.",
+      "value": "17,4×"
+    },
+    {
+      "id": "peak-hour",
+      "tone": "neutral",
+      "title": "Tu hora pico fue a las 22:00",
+      "detail": "Concentró el 21,6 % de los tokens del periodo (4,7 M tokens).",
+      "value": "22:00"
+    },
+    {
+      "id": "savings",
+      "tone": "positive",
+      "title": "La caché ahorró unos $8,26 estimados",
+      "detail": "Es una estimación con el precio de entrada de cada modelo. El coste registrado en el periodo fue de $3,91.",
+      "value": "$8,26"
+    },
+    {
+      "id": "model",
+      "tone": "neutral",
+      "title": "DeepSeek V4.1 Flash lideró el consumo",
+      "detail": "Aportó el 38 % de los tokens con 64 pasos y un coste de $0,43.",
+      "value": "38 %"
+    },
+    {
+      "id": "tools",
+      "tone": "positive",
+      "title": "Las herramientas funcionaron el 98,3 % de las veces",
+      "detail": "232 de 236 llamadas terminaron sin error en el periodo.",
+      "value": "98,3 %"
+    }
+  ],
+  "limits": null
+}

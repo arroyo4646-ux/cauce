@@ -93,7 +93,7 @@ Native large title "Análisis", toolbar or top content range chips: Hoy · 7 dí
 3. **Mapa de calor** panel: 7 rows (Lun–Dom) × 24 columns, cells are 8–10 pt rounded squares, sequential teal→aqua→amber→coral scale, hour labels 00/06/12/18. One subtle entrance sweep on range change only.
 4. **Eficiencia** instrument ledger (glass panel, rows): Caché hit rate + leverage; Ahorro estimado por caché (if non-null) or "Tokens desde caché"; TTFT mediano; Velocidad de salida; Razonamiento; each row: label + micro-caption, hairline, right value + delta/inline bar.
 5. **Actividad** instrument ledger: Tokens por prompt, Tokens por paso, Tiempo activo + tokens/min, Días activos + racha, Éxito de herramientas.
-6. **Marea del mes** budget panel: monthly token goal (store.monthlyGoalMillions; default 100 M), progress vs current calendar month (sum from `all` snapshot series for the current month — approximate from daily points; if unavailable use last 30 days labelled clearly), liquid tube fill (animated wave surface), percent, "Vas X % por encima/debajo del ritmo" or "Te queda X", "Ajustar objetivo" switches to Ajustes tab. If goal is 0, show a prompt.
+6. **Marea del mes** budget panel: monthly token goal (store.monthlyGoalMillions; default 600 M), progress vs current calendar month (sum from `all` snapshot series for the current month — approximate from daily points; if unavailable use last 30 days labelled clearly), liquid tube fill (animated wave surface), percent, "Vas X % por encima/debajo del ritmo" or "Te queda X", "Ajustar objetivo" switches to Ajustes tab. If goal is 0, show a prompt.
 7. **Cartera de modelos** panel: model rows with `ModelOrb`, name, provider, share bar (stacked data colours), share %, tokens, steps, caché %, cost.
 8. **Herramientas** panel: top 5 tools: name, calls, success rate, share bar (aqua; coral for failures).
 9. **Proyectos** panel: top 5 projects: name, sessions, tokens, share, last activity.
@@ -102,7 +102,7 @@ Loading: skeleton panels in same order. Error + no cache: inline error panel wit
 ### Ajustes
 Native `List` inset-grouped with `.scrollContentBackground(.hidden)` over `OceanBackdrop`. Sections:
 - **Conexión**: status row (PulseDot/colour + "En vivo · 32 ms" / "Datos de ejemplo" / "Sin conexión"); "Servidor" value; "Editar conexión" button opens ConnectionSheet prefilled (reconnect); "Usar datos de ejemplo" Toggle (switching to demo enters demo instantly; switching off only allowed if live is configured, else opens ConnectionSheet); "Actualizar cada" Picker (5 s, 15 s, 30 s, Manual); "Comprobar ahora" button → ping.
-- **Objetivo**: "Objetivo mensual" Stepper 10…1000 M step 10 with current value.
+- **Objetivo**: "Objetivo mensual" Stepper 100…3000 M step 100 with current value.
 - **Apariencia**: Picker Sistema / Marea (oscuro) / Amanecer (claro), segmented.
 - **Interacción**: "Respuesta háptica" Toggle.
 - **Privacidad**: body text: "Cauce lee tu base de datos de OpenCode en modo solo lectura. Los prompts y el contenido de los mensajes nunca salen de tu equipo." + "Los datos viajan solo por tu red local."
