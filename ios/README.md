@@ -116,7 +116,7 @@ Los snapshots en vivo se guardan en `Application Support/Cauce/cache/snapshot-<r
 
 ### Preferencias y secretos
 
-- `UserDefaults` (claves `cauce.*`): `serverURL`, `hasCompletedOnboarding`, `isDemo`, `insightsRange`, `monthlyGoalMillions` (por defecto 100; 10…1000), `refreshSeconds` (por defecto 15; solo 0/5/15/30), `appearance`, `hapticsEnabled` (por defecto sí).
+- `UserDefaults` (claves `cauce.*`): `serverURL`, `hasCompletedOnboarding`, `isDemo`, `insightsRange`, `monthlyGoalMillions` (por defecto 600; 100…3000 en pasos de 100), `refreshSeconds` (por defecto 15; solo 0/5/15/30), `appearance`, `hapticsEnabled` (por defecto sí).
 - Llavero: solo el token del bridge.
 - `logoutToOnboarding()` vuelve al onboarding, limpia snapshots, detalles, errores y estado de conexión en memoria, pero conserva URL y token para poder precargar el formulario.
 
