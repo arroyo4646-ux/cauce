@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Cauce">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C4651"/>
+      <stop offset="0.48" stop-color="#062B34"/>
+      <stop offset="1" stop-color="#03151A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.36" cy="0.34" r="0.62">
+      <stop offset="0" stop-color="#1A7E86" stop-opacity="0.72"/>
+      <stop offset="0.55" stop-color="#0A3E49" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#03151A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warm" cx="0.76" cy="0.72" r="0.42">
+      <stop offset="0" stop-color="#FF6B47" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FF6B47" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="current" x1="0.15" y1="0.08" x2="0.85" y2="0.92">
+      <stop offset="0" stop-color="#B8FFF2"/>
+      <stop offset="0.34" stop-color="#63E6D4"/>
+      <stop offset="0.68" stop-color="#23A79E"/>
+      <stop offset="0.9" stop-color="#157A7A"/>
+      <stop offset="1" stop-color="#0F5E64"/>
+    </linearGradient>
+    <linearGradient id="currentCore" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="0.45" stop-color="#C9FFF6" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#63E6D4" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="echo" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0" stop-color="#63E6D4" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#63E6D4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1E8C86" stop-opacity="0.15"/>
+    </linearGradient>
+    <radialGradient id="bead" cx="0.36" cy="0.32" r="0.74">
+      <stop offset="0" stop-color="#FFE3CF"/>
+      <stop offset="0.28" stop-color="#FFA27B"/>
+      <stop offset="0.66" stop-color="#FF6B47"/>
+      <stop offset="1" stop-color="#D33E21"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="blurSmall" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- ground -->
+  <rect width="1024" height="1024" fill="url(#ground)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect width="1024" height="1024" fill="url(#warm)"/>
+
+  <!-- bathymetric contours -->
+  <g fill="none" stroke="#BFF7EF" stroke-opacity="0.075" stroke-width="2.5">
+    <path d="M-40 208 C 150 120 300 210 470 166 S 790 64 1080 168"/>
+    <path d="M-40 274 C 170 182 330 268 500 226 S 800 128 1080 226"/>
+    <path d="M-40 342 C 180 252 350 332 520 292 S 810 204 1080 292"/>
+    <path d="M-40 824 C 160 760 330 836 520 800 S 830 716 1080 802"/>
+    <path d="M-40 888 C 190 824 350 902 540 864 S 840 786 1080 864"/>
+  </g>
+
+  <!-- current shadow -->
+  <path d="M752 286 C 646 174 426 148 296 268 C 150 402 160 634 336 726 C 486 804 664 760 760 648"
+        fill="none" stroke="#021014" stroke-opacity="0.55" stroke-width="142" stroke-linecap="round" filter="url(#soft)" transform="translate(0 26)"/>
+
+  <!-- main current: a C that behaves like a wave -->
+  <path d="M752 286 C 646 174 426 148 296 268 C 150 402 160 634 336 726 C 486 804 664 760 760 648"
+        fill="none" stroke="url(#current)" stroke-width="132" stroke-linecap="round"/>
+  <!-- inner luminous core -->
+  <path d="M742 290 C 636 186 428 164 306 280 C 172 408 180 618 344 708 C 482 784 650 748 744 652"
+        fill="none" stroke="url(#currentCore)" stroke-width="34" stroke-linecap="round"/>
+  <!-- echo current, thinner, inside the bend -->
+  <path d="M678 380 C 590 314 470 318 394 390 C 316 464 324 574 414 630 C 492 678 592 656 650 596"
+        fill="none" stroke="url(#echo)" stroke-width="16" stroke-linecap="round"/>
+  <!-- soft specular ribbon -->
+  <path d="M742 286 C 640 180 432 154 304 272" fill="none" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- trail specks, like tokens drifting off -->
+  <g fill="#63E6D4">
+    <circle cx="846" cy="612" r="12" opacity="0.52"/>
+    <circle cx="892" cy="566" r="7" opacity="0.36"/>
+    <circle cx="864" cy="516" r="4.5" opacity="0.28"/>
+  </g>
+
+  <!-- coral bead: the living signal -->
+  <circle cx="760" cy="648" r="96" fill="#FF6B47" opacity="0.34" filter="url(#soft)"/>
+  <circle cx="760" cy="648" r="66" fill="url(#bead)"/>
+  <ellipse cx="738" cy="622" rx="22" ry="15" fill="#FFF2E6" opacity="0.55" filter="url(#blurSmall)"/>
+  <circle cx="760" cy="648" r="66" fill="none" stroke="#FFD7C4" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- glass sheen -->
+  <path d="M0 0 H1024 V430 C 780 340 520 420 300 330 C 180 280 80 290 0 330 Z" fill="url(#sheen)"/>
+  <rect x="2" y="2" width="1020" height="1020" rx="0" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="4"/>
+</svg>

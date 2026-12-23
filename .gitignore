@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+.pnpm-store/
+npm-debug.log*
+
+# macOS / Xcode
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Impeccable runtime / ephemeral artifacts (shared artifacts stay tracked)
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/*.png
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/live/server.json
+**/.impeccable/live/sessions/
+**/.impeccable/live/previews/
+**/.impeccable/mocks/
+**/.impeccable/build/
+**/.impeccable/surfaces/
+**/.impeccable/critique/
+**/.impeccable/audit/
+**/.impeccable/wiring/
+
+# local env / secrets
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
