@@ -40,6 +40,9 @@ final class CauceStore {
     private var token: String = ""
     private var didBootstrap = false
     private var authFailedThisCycle = false
+    /// Bumped whenever the data source changes (connect, demo, logout). In-flight responses
+    /// from an older generation are dropped instead of overwriting the current source.
+    private var connectionGeneration = 0
 
     // MARK: - Computed convenience
 
@@ -164,6 +167,8 @@ final class CauceStore {
 
     /// Enters demo mode: reloads the four bundled snapshots and shows the main UI.
     func enterDemo() async {
+        connectionGeneration += 1
+        loadingRanges.removeAll()
         isDemo = true
         settings.isDemo = true
         settings.hasCompletedOnboarding = true
@@ -201,7 +206,9 @@ final class CauceStore {
                 timezone: TimeZone.current.identifier
             )
 
-            // Commit the live configuration.
+            // Commit the live configuration. Bumping the generation invalidates any
+            // in-flight request from the previous source before state is replaced.
+            connectionGeneration += 1
             clearCache()
             snapshots.removeAll()
             details.removeAll()
@@ -222,23 +229,24 @@ final class CauceStore {
             phase = .main
             CauceHaptics.success(enabled: hapticsEnabled)
 
-            // Load the remaining key ranges concurrently with a health confirmation.
-            authFailedThisCycle = false
+            // The connection is validated and persisted: return immediately so the sheet can
+            // dismiss. Secondary ranges and the health confirmation load in the background
+            // under this generation and are ignored if the source changes again.
+            let generation = connectionGeneration
             let range = insightsRange
-            let rangeTask = Task { () -> Void in
+            Task { @MainActor in
                 if range != .today {
                     await self.load(range, force: true)
                 }
             }
-            let allTask = Task { () -> Void in
+            Task { @MainActor in
                 await self.load(.all, force: true)
             }
-            let healthTask = Task { await self.healthStatus(baseURL: baseURL) }
-            _ = await rangeTask.value
-            _ = await allTask.value
-            let status = await healthTask.value
-            if !Task.isCancelled {
-                applyCycleStatus(status)
+            Task { @MainActor in
+                let status = await self.healthStatus(baseURL: baseURL)
+                guard self.phase == .main, !self.isDemo,
+                      generation == self.connectionGeneration, !Task.isCancelled else { return }
+                self.applyCycleStatus(status)
             }
             return nil
         } catch is CancellationError {
@@ -258,17 +266,26 @@ final class CauceStore {
         if loadingRanges.contains(range) { return }
         if !force, snapshots[range] != nil { return }
 
+        let generation = connectionGeneration
         loadingRanges.insert(range)
-        defer { loadingRanges.remove(range) }
+        defer {
+            // Only clear our own marker: if the source changed, `loadingRanges` was
+            // already reset and may now belong to a newer request for the same range.
+            if generation == connectionGeneration {
+                loadingRanges.remove(range)
+            }
+        }
 
         if isDemo {
             do {
                 let snapshot = try DemoData.snapshot(for: range)
+                guard isDemo, generation == connectionGeneration else { return }
                 snapshots[range] = snapshot
                 errors[range] = nil
                 lastSyncAt = Date()
                 connectionStatus = .demo
             } catch {
+                guard isDemo, generation == connectionGeneration else { return }
                 errors[range] = Self.friendlyMessage(for: error)
             }
             return
@@ -286,8 +303,8 @@ final class CauceStore {
                 range: range,
                 timezone: TimeZone.current.identifier
             )
-            // Drop late responses that arrive after returning to onboarding.
-            guard phase == .main else { return }
+            // Drop late responses from a previous source or after returning to onboarding.
+            guard phase == .main, !isDemo, generation == connectionGeneration else { return }
             snapshots[range] = snapshot
             errors[range] = nil
             lastSyncAt = Date()
@@ -295,7 +312,7 @@ final class CauceStore {
         } catch is CancellationError {
             return
         } catch {
-            guard phase == .main else { return }
+            guard phase == .main, !isDemo, generation == connectionGeneration else { return }
             if let apiError = error as? CauceAPIError, case .unauthorized = apiError {
                 authFailedThisCycle = true
             }
@@ -317,6 +334,7 @@ final class CauceStore {
         guard let baseURL = normalizedServerURL else { return }
 
         let range = insightsRange
+        let generation = connectionGeneration
         authFailedThisCycle = false
         let todayTask = Task { () -> Void in
             await self.load(.today, force: force)
@@ -334,7 +352,7 @@ final class CauceStore {
         _ = await rangeTask.value
         _ = await allTask.value
         let status = await healthTask.value
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, phase == .main, !isDemo, generation == connectionGeneration else { return }
         applyCycleStatus(status)
     }
 
@@ -448,6 +466,7 @@ final class CauceStore {
     /// Returns to onboarding and clears in-memory data. Server URL and token are kept so the
     /// connection sheet can be prefilled next time.
     func logoutToOnboarding() {
+        connectionGeneration += 1
         phase = .onboarding
         settings.hasCompletedOnboarding = false
         isDemo = false
@@ -484,6 +503,7 @@ final class CauceStore {
 
     private func pollOnce(baseURL: URL) async {
         let range = insightsRange
+        let generation = connectionGeneration
         authFailedThisCycle = false
         let todayTask = Task { () -> Void in
             await self.load(.today, force: true)
@@ -497,7 +517,7 @@ final class CauceStore {
         _ = await todayTask.value
         _ = await rangeTask.value
         let status = await healthTask.value
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, phase == .main, !isDemo, generation == connectionGeneration else { return }
         applyCycleStatus(status)
     }
 

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Ajustes: inset-grouped glass sections over the ocean ground.
 /// Native controls (Toggle, segmented Picker, Stepper, confirmationDialog) with coral tint.
+@MainActor
 struct SettingsView: View {
     @Environment(CauceStore.self) private var store
 
@@ -81,6 +82,11 @@ struct SettingsView: View {
         return store.connectionStatus.detail
     }
 
+    private var statusColor: Color {
+        if store.isDemo { return .cauceAmber }
+        return store.connectionStatus.color
+    }
+
     private var statusRow: some View {
         row {
             HStack(alignment: .center, spacing: 10) {
@@ -92,7 +98,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(statusTitle)
                         .font(.cauceRounded(.subheadline, weight: .semibold))
-                        .foregroundStyle(Color.cauceInk)
+                        .foregroundStyle(statusColor)
                         .fixedSize(horizontal: false, vertical: true)
                     if let detail = statusDetail {
                         Text(detail)

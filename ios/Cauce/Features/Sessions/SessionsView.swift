@@ -40,8 +40,12 @@ struct SessionsView: View {
                 prompt: "Título, modelo o proyecto"
             )
             .navigationDestination(for: SessionSummary.self) { session in
-                SessionDetailView(session: session)
-                    .navigationTransition(.zoom(sourceID: session.id, in: namespace))
+                if reduceMotion {
+                    SessionDetailView(session: session)
+                } else {
+                    SessionDetailView(session: session)
+                        .navigationTransition(.zoom(sourceID: session.id, in: namespace))
+                }
             }
         }
         .task {
@@ -280,11 +284,18 @@ struct SessionsView: View {
                         SessionHairline()
                             .padding(.leading, 62)
                     }
-                    NavigationLink(value: item.element) {
-                        SessionRow(session: item.element)
+                    if reduceMotion {
+                        NavigationLink(value: item.element) {
+                            SessionRow(session: item.element)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        NavigationLink(value: item.element) {
+                            SessionRow(session: item.element)
+                        }
+                        .buttonStyle(.plain)
+                        .matchedTransitionSource(id: item.element.id, in: namespace)
                     }
-                    .buttonStyle(.plain)
-                    .matchedTransitionSource(id: item.element.id, in: namespace)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

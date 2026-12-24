@@ -5,10 +5,16 @@ struct HomeNowPanel: View {
     let snapshot: Snapshot
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(CauceStore.self) private var store
 
     private var activeSession: SessionSummary? {
         snapshot.active.first
     }
+
+    /// Demo snapshots are anchored to a fixed instant, so "ahora" is illustrative data.
+    private var isExample: Bool { store.isDemo || snapshot.source.kind == "demo" }
+    /// Live mode showing cached data while the bridge is unreachable: never claim "en curso".
+    private var isOfflineStale: Bool { store.isOfflineWithCache }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -36,12 +42,21 @@ struct HomeNowPanel: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            PulseDot(active: true, size: 8)
-            Text("Ahora mismo")
+            PulseDot(active: !isOfflineStale, size: 8)
+            Text(isOfflineStale ? "Última sesión conocida" : "Ahora mismo")
                 .font(.cauceRounded(.title3, weight: .bold))
                 .foregroundStyle(Color.cauceInk)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
+            if isOfflineStale {
+                Text("Sin conexión")
+                    .font(.cauceBody(.caption, weight: .medium))
+                    .foregroundStyle(Color.cauceMuted)
+            } else if isExample {
+                Text("Datos de ejemplo")
+                    .font(.cauceBody(.caption, weight: .medium))
+                    .foregroundStyle(Color.cauceMuted)
+            }
         }
     }
 
@@ -89,7 +104,7 @@ struct HomeNowPanel: View {
             }
             .animation(reduceMotion ? nil : .cauceSoft, value: active.totalTokens)
 
-            FlowRibbon(lines: 3, showsBead: true, intensity: 0.8, animated: true)
+            FlowRibbon(lines: 3, showsBead: true, intensity: isOfflineStale ? 0.45 : 0.8, animated: !isOfflineStale)
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
                 .background(
@@ -115,17 +130,27 @@ struct HomeNowPanel: View {
 
     private func activityLine(_ active: SessionSummary) -> String {
         let relative = CauceFormat.relative(active.updatedAt, now: snapshot.generatedAt)
-        if relative == "ahora" {
-            return "en curso · actualizada ahora"
+        if isOfflineStale {
+            return relative == "ahora" ? "sin conexión · última actividad reciente" : "sin conexión · \(relative)"
         }
-        return "en curso · actualizada \(relative)"
+        if relative == "ahora" {
+            return isExample ? "en curso · ejemplo, actualizada ahora" : "en curso · actualizada ahora"
+        }
+        return isExample ? "en curso · ejemplo, \(relative)" : "en curso · actualizada \(relative)"
     }
 
     private func activeAccessibilityLabel(_ active: SessionSummary) -> String {
         let duration = CauceFormat.duration(ms: active.busyMs)
         let relative = CauceFormat.relative(active.updatedAt, now: snapshot.generatedAt)
-        let status = relative == "ahora" ? "En curso, actualizada ahora" : "En curso, actualizada \(relative)"
-        return "Sesión en curso: \(active.displayTitle). Proyecto \(active.project.name), modelo \(active.model.name). \(CauceFormat.tokens(active.totalTokens)) tokens. \(status). Tiempo activo \(duration)."
+        let status: String
+        if isOfflineStale {
+            status = relative == "ahora" ? "Sin conexión, última actividad reciente" : "Sin conexión, última actividad \(relative)"
+        } else if isExample {
+            status = "Datos de ejemplo, en curso, actualizada \(relative)"
+        } else {
+            status = relative == "ahora" ? "En curso, actualizada ahora" : "En curso, actualizada \(relative)"
+        }
+        return "Sesión: \(active.displayTitle). Proyecto \(active.project.name), modelo \(active.model.name). \(CauceFormat.tokens(active.totalTokens)) tokens. \(status). Tiempo activo \(duration)."
     }
 
     // MARK: - Calm state

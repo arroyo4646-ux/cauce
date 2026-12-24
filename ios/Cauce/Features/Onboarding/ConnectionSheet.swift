@@ -9,6 +9,7 @@ enum ConnectionSheetMode: Equatable {
 ///
 /// Callers only present it: `.sheet(isPresented: $flag) { ConnectionSheet(mode: .onboarding) }`.
 /// Presentation modifiers live on this view so onboarding and settings share the same chrome.
+@MainActor
 struct ConnectionSheet: View {
     let mode: ConnectionSheetMode
 
@@ -271,9 +272,7 @@ struct ConnectionSheet: View {
         } else {
             serverURL = store.serverURLString
         }
-        if mode == .edit {
-            token = store.currentToken()
-        }
+        token = store.currentToken()
     }
 
     private func startConnect() {

@@ -5,6 +5,7 @@ import SwiftUI
 /// It sits on the shared `OceanBackdrop` drawn by `RootView` (full-bleed, already ignoring
 /// safe areas), so no second mesh is rendered here. Small screens and large Dynamic Type
 /// scroll instead of clipping.
+@MainActor
 struct OnboardingView: View {
     @Environment(CauceStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

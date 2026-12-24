@@ -22,15 +22,15 @@ Dynamic `Color` extensions live in `ios/Cauce/DesignSystem/Theme.swift`; web tok
 | ground glow | `#0B3C44` (teal) + faint coral | `#C7E8E1` + faint peach | Center of mesh / dawn |
 | ink | `#F4FBF7` | `#0B2A30` | Primary text, key figures |
 | muted | `#A6C4C6` | `#4E6E73` | Secondary text |
-| faint | `#76989B` | `#718C8E` | Captions, axes (only on ground, never tiny body) |
+| faint | `#76989B` | `#5C7476` | Captions, axes (AA-safe in light mode) |
 | line | white 10% | ink 10% | Hairline separators |
-| coral (accent / output) | `#FF6B47` | `#E14E2C` | Primary action, output tokens, "ahora" bead, warnings |
-| aqua (input) | `#63E6D4` | `#0C8A80` | Input tokens, positive signal, live |
-| teal (cache) | `#1E8C86` | `#2F9D95` | Cache-read tokens, cache visuals |
-| amber (reasoning) | `#F6C56A` | `#B27A16` | Reasoning tokens |
-| sky (cache write) | `#9DD7EC` | `#4B8CA3` | Cache-write tokens (when non-zero) |
+| coral (accent / output) | `#FF6B47` | `#C24122` | Primary action, output tokens, "ahora" bead, warnings (light value tuned for AA with white text) |
+| aqua (input) | `#63E6D4` | `#0B7D74` | Input tokens, positive signal, live |
+| teal (cache) | `#1E8C86` | `#1F7F79` | Cache-read tokens, cache visuals |
+| amber (reasoning) | `#F6C56A` | `#8A5D0E` | Reasoning tokens |
+| sky (cache write) | `#9DD7EC` | `#356F85` | Cache-write tokens (when non-zero) |
 | glass tint (dark) | coral 6% + teal 4% | white 35% + aqua 6% | Panel tint |
-| positive / negative | aqua / coral | `#0C8A80` / `#D14526` | Delta pills and state |
+| positive / negative | aqua / coral | `#0B7D74` / `#B83A1C` | Delta pills and state |
 
 Semantic mapping for deltas: rising tokens/sessions are painted aqua (more flow, neutral-positive); rising cost or latency is coral (wants attention); falling cost or latency is aqua. Never colour text purely decoratively.
 

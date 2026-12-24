@@ -7,10 +7,11 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            OceanBackdrop()
-
             switch store.phase {
             case .onboarding:
+                // Onboarding sits directly on the shared backdrop; the tabbed screens
+                // mount their own so navigation destinations keep the same ocean behind them.
+                OceanBackdrop()
                 OnboardingView()
                     .transition(phaseTransition)
             case .main:

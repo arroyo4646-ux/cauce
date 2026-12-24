@@ -124,6 +124,7 @@ private struct HomeStrandBar: View {
         guard total.isFinite, total > 0 else { return [] }
         let raw: [Segment] = [
             Segment(id: "cache", color: .cauceTokenCache, share: model.cacheReadTokens / total),
+            Segment(id: "cacheWrite", color: .cauceTokenCacheWrite, share: model.cacheWriteTokens / total),
             Segment(id: "input", color: .cauceTokenInput, share: model.inputTokens / total),
             Segment(id: "reasoning", color: .cauceTokenReasoning, share: model.reasoningTokens / total),
             Segment(id: "output", color: .cauceTokenOutput, share: model.outputTokens / total)

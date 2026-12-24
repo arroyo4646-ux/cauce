@@ -512,24 +512,20 @@ private struct SessionShareBar: View {
 
 // MARK: - Timeline panel
 
-/// "Cronología": every step (capped at `limit`, 48 by default) as a compact ledger row:
+/// "Cronología": every step as a compact ledger row (lazy, so 200-step sessions stay fluid):
 /// number, time, finish reason, tokens, tool chips and TTFT / speed. The step selected in the
 /// pulse chart is highlighted here too.
 struct SessionTimelinePanel: View {
     let steps: [Step]
     let selectedIndex: Int?
-    var limit: Int = 48
 
     private var displayed: [SessionIndexed<Step>] {
-        SessionIndexed.wrap(Array(steps.prefix(max(limit, 0))))
+        SessionIndexed.wrap(steps)
     }
 
     private var subtitleText: String {
         let count = steps.count
         if count <= 0 { return "Sin pasos" }
-        if count > limit {
-            return "Primeros \(limit) de \(CauceFormat.int(count)) pasos"
-        }
         return count == 1 ? "1 paso" : "\(CauceFormat.int(count)) pasos"
     }
 
@@ -553,7 +549,7 @@ struct SessionTimelinePanel: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 8)
             } else {
-                VStack(spacing: 0) {
+                LazyVStack(spacing: 0) {
                     ForEach(displayed, id: \.element.id) { item in
                         if item.index > 0 {
                             SessionHairline()

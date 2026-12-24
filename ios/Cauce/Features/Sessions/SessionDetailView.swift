@@ -79,8 +79,7 @@ struct SessionDetailView: View {
             SessionToolsPanel(tools: detail.tools, totalCalls: detail.session.toolCalls)
             SessionTimelinePanel(
                 steps: detail.steps,
-                selectedIndex: selectedStepIndex,
-                limit: 48
+                selectedIndex: selectedStepIndex
             )
         } else if let loadError, !isLoading {
             CauceErrorPanel(message: loadError) {

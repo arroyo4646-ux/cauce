@@ -94,7 +94,7 @@ struct CauceChip: View {
             label
                 .background(Capsule(style: .continuous).fill(Color.cauceCoral))
         } else {
-            label.cauceGlassCapsule(interactive: false)
+            label.cauceGlassCapsule(interactive: true)
         }
     }
 
@@ -128,14 +128,16 @@ struct CauceRangeChips: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(ranges) { range in
-                    CauceChip(title: range.title, isSelected: range == selection) {
-                        select(range)
+            GlassEffectContainer(spacing: 8) {
+                HStack(spacing: 8) {
+                    ForEach(ranges) { range in
+                        CauceChip(title: range.title, isSelected: range == selection) {
+                            select(range)
+                        }
                     }
                 }
+                .padding(.vertical, 2)
             }
-            .padding(.vertical, 2)
         }
         .accessibilityElement(children: .contain)
     }

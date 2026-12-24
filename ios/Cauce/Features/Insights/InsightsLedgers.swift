@@ -16,7 +16,7 @@ struct InsightsEfficiencyPanel: View {
                 .padding(.bottom, 4)
             InsightsLedgerRow(
                 label: "Aciertos de caché",
-                caption: "cache leída / entrada efectiva",
+                caption: "caché leída / entrada efectiva",
                 value: CauceFormat.percent(summary.cacheHitRate),
                 numericValue: summary.cacheHitRate,
                 meter: summary.cacheHitRate,
@@ -36,6 +36,18 @@ struct InsightsEfficiencyPanel: View {
                     caption: "estimación con tarifas de ejemplo",
                     value: CauceFormat.currency(savings),
                     numericValue: savings
+                )
+            } else {
+                // Live OpenCode data has no verified price table, so show the real token
+                // volume served from cache instead of inventing a dollar estimate.
+                InsightsHairline()
+                InsightsLedgerRow(
+                    label: "Tokens desde caché",
+                    caption: "leídos de la caché",
+                    value: CauceFormat.tokens(summary.cacheReadTokens),
+                    numericValue: summary.cacheReadTokens,
+                    meter: summary.cacheHitRate,
+                    meterColor: .cauceTeal
                 )
             }
             InsightsHairline()

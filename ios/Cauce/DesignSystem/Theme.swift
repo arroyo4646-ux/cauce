@@ -58,7 +58,8 @@ extension Color {
     // Text
     static let cauceInk = cauceDynamic(light: 0x0B2A30, dark: 0xF4FBF7)
     static let cauceMuted = cauceDynamic(light: 0x4E6E73, dark: 0xA6C4C6)
-    static let cauceFaint = cauceDynamic(light: 0x718C8E, dark: 0x76989B)
+    // Light values are tuned for WCAG AA on white/mist glass (>= 4.5:1 for small text).
+    static let cauceFaint = cauceDynamic(light: 0x5C7476, dark: 0x76989B)
 
     // Hairline: white 10% (dark) / ink 10% (light)
     static let cauceLine = cauceDynamic(
@@ -67,27 +68,27 @@ extension Color {
     )
 
     // Signal & water
-    static let cauceCoral = cauceDynamic(light: 0xE14E2C, dark: 0xFF6B47)
+    static let cauceCoral = cauceDynamic(light: 0xC24122, dark: 0xFF6B47)
     static let cauceCoralSoft = cauceDynamic(
-        light: cauceHexColor(0xE14E2C, alpha: 0.14),
+        light: cauceHexColor(0xC24122, alpha: 0.14),
         dark: cauceHexColor(0xFF6B47, alpha: 0.22)
     )
-    static let cauceAqua = cauceDynamic(light: 0x0C8A80, dark: 0x63E6D4)
+    static let cauceAqua = cauceDynamic(light: 0x0B7D74, dark: 0x63E6D4)
     static let cauceAquaSoft = cauceDynamic(
-        light: cauceHexColor(0x0C8A80, alpha: 0.14),
+        light: cauceHexColor(0x0B7D74, alpha: 0.14),
         dark: cauceHexColor(0x63E6D4, alpha: 0.18)
     )
-    static let cauceTeal = cauceDynamic(light: 0x2F9D95, dark: 0x1E8C86)
+    static let cauceTeal = cauceDynamic(light: 0x1F7F79, dark: 0x1E8C86)
     static let cauceTealSoft = cauceDynamic(
-        light: cauceHexColor(0x2F9D95, alpha: 0.18),
+        light: cauceHexColor(0x1F7F79, alpha: 0.18),
         dark: cauceHexColor(0x1E8C86, alpha: 0.30)
     )
-    static let cauceAmber = cauceDynamic(light: 0xB27A16, dark: 0xF6C56A)
+    static let cauceAmber = cauceDynamic(light: 0x8A5D0E, dark: 0xF6C56A)
     static let cauceAmberSoft = cauceDynamic(
-        light: cauceHexColor(0xB27A16, alpha: 0.16),
+        light: cauceHexColor(0x8A5D0E, alpha: 0.16),
         dark: cauceHexColor(0xF6C56A, alpha: 0.20)
     )
-    static let cauceSky = cauceDynamic(light: 0x4B8CA3, dark: 0x9DD7EC)
+    static let cauceSky = cauceDynamic(light: 0x356F85, dark: 0x9DD7EC)
 
     // Glass: dark = coral 6% + teal 4%, light = white 35% + aqua 6%
     static let cauceGlassTint = cauceDynamic(
@@ -106,8 +107,8 @@ extension Color {
     )
 
     // Semantic
-    static let caucePositive = cauceDynamic(light: 0x0C8A80, dark: 0x63E6D4)
-    static let cauceNegative = cauceDynamic(light: 0xD14526, dark: 0xFF6B47)
+    static let caucePositive = cauceDynamic(light: 0x0B7D74, dark: 0x63E6D4)
+    static let cauceNegative = cauceDynamic(light: 0xB83A1C, dark: 0xFF6B47)
     /// Text/icon colour placed on top of the coral accent: white on Amanecer, ink on Marea.
     static let cauceOnAccent = cauceDynamic(light: 0xFFFFFF, dark: 0x0B2A30)
 
