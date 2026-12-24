@@ -158,10 +158,10 @@ En GitHub Pages: <https://arroyo4646-ux.github.io/cauce/>.
 | Bridge | `cd bridge && npm test` (10 unitarias, 8 de servidor, 6 de demo/fixtures) | **24/24** en verde |
 | Contrato de datos | `node tools/validate-fixtures.mjs fixtures` | 4 snapshots y 76 detalles válidos; sin claves de texto/prompt |
 | Bridge en vivo | Servidor contra la BD real de OpenCode V2.6.4 (`/api/health`, `/api/snapshot`, `/api/sessions/:id`) | 200 en 0,002–0,40 s; sumas de pasos = total de sesión |
-| Vista previa web | QA propio con Playwright en 1440×1000, 390×844 y reduced motion | **33/33** interacciones; sin overflow horizontal; sin errores de consola salvo el puerto inválido provocado a propósito |
-| Impeccable | `CI=1 npx impeccable detect` sobre la URL en 1440×1000 y 390×844, y sobre el código de `web/` | **0 hallazgos** en las tres pasadas |
-| iOS estático | `node` + tree-sitter-swift sobre 45 archivos; `python3 tools/validate-pbxproj.py`; revisión independiente (Spoke 8) | 0 errores de sintaxis; pbxproj, esquema e Info.plist consistentes; 0 bloqueantes P0; P1 de lógica corregidos y verificados en el addendum de [docs/reviews/ios-review.md](docs/reviews/ios-review.md) |
-| Revisión de diseño | Crítica independiente con rúbrica Impeccable (Spoke 7) | [docs/reviews/design-critique.md](docs/reviews/design-critique.md) |
+| Vista previa web | QA propio con Playwright en 1440×1000, 390×844 y reduced motion; suites del Spoke 3 tras la ronda de diseño | **33/33** interacciones en la QA del hub (y 0 fallos en las suites del Spoke 3); sin overflow horizontal; sin errores de consola salvo el provocado a propósito al probar una URL inválida |
+| Impeccable | `CI=1 npx impeccable detect` sobre la URL en 1440×1000 y 390×844, y sobre el código de `web/` | **0 hallazgos** en las tres pasadas (verificado tras la ronda de correcciones) |
+| iOS estático | tree-sitter-swift sobre 45 archivos; `python3 tools/validate-pbxproj.py`; revisión independiente (Spoke 8) | 0 errores de sintaxis; pbxproj, esquema e Info.plist consistentes; 0 bloqueantes P0; P1 de lógica corregidos y verificados en el addendum de [docs/reviews/ios-review.md](docs/reviews/ios-review.md) → `publicable con reservas` |
+| Revisión de diseño | Crítica independiente con rúbrica Impeccable (Spoke 7): 33/40; `fix` inicial → correcciones → `ship` | [docs/reviews/design-critique.md](docs/reviews/design-critique.md) (informe + addendum) |
 | Build iOS | `xcodebuild` / Simulador / dispositivo | **No ejecutado**: el entorno de construcción es Linux sin Xcode. No se afirma que la app compile; requiere abrirla en Xcode 26 |
 
 Notas de honestidad:
