@@ -85,7 +85,44 @@ Segunda pasada hub-and-spoke, también con **DeepSeek V4.1 Flash**, para respond
 - `npx expo-doctor`: 20/20 (se corrigieron `android.edgeToEdgeEnabled` y la clave raíz `splash` del esquema SDK 58).
 - `npx expo export --platform web`: correcto.
 - QA del hub con Playwright (390×844, React Native Web, build final): **25/25** en modo demo y **9/9** en modo live contra el bridge real en `127.0.0.1:8799`; sin errores de consola ni overflow. Cubre onboarding, hoja de conexión (URL inválida y cierre), demo, scrub de El Cauce, «Ver todas», búsqueda/filtros/estado vacío, detalle y vuelta, pulso, Análisis, reloj, cambio de rango, presupuesto, stepper de objetivo, tema Amanecer, intro y reduced motion.
-- Publicación Expo Go: `expo start --tunnel ngrok` (proveedor `ngrok` de `@expo/ngrok`, sin cuenta Expo) levanta un túnel `https://…exp.direct`; los manifests y bundles de iOS y Android se verifican con HTTP 200 (ver informe de publicación). **No hay iPhone ni Android físico en este entorno**: la app no se ha abierto en Expo Go desde aquí, por lo que el render nativo Liquid Glass, la háptica y el gesto táctil quedan pendientes de confirmación visual del usuario.
+- Publicación inicial de la ronda Expo (luego retirada al adoptar EAS Update): `expo start --tunnel ngrok` (proveedor `ngrok` de `@expo/ngrok`, sin cuenta Expo) levanta un túnel `https://…exp.direct`; los manifests y bundles de iOS y Android se verifican con HTTP 200. **No hay iPhone ni Android físico en este entorno**: la app no se ha abierto en Expo Go desde aquí, por lo que el render nativo Liquid Glass, la háptica y el gesto táctil quedan pendientes de confirmación visual del usuario.
+
+## Ronda de normas de la cuenta y publicación EAS Update
+
+Ronda final para alinear Cauce (`expo/`) con la forma de trabajar y desplegar de los otros repos Expo de la cuenta. El hub clonó en modo solo lectura `moodfood`, `appukis` y `stack` en `/tmp/opencode/account-repos`, extrajo sus convenciones y lanzó tres spokes en paralelo (QA, documentación y auditoría EAS) mientras preparaba la configuración y la publicación.
+
+### Normas observadas en la cuenta
+
+- **Despliegue:** `moodfood` y `appukis` publican la app Expo **solo con EAS Update** en la rama/canal `expo-go`, bajo el team `arroyo46s-team`, con runtime efectivo `exposdk:58.0.0` para Expo Go SDK 58. No se usa GitHub Pages para la app Expo (la web de Pages de Cauce es solo la prueba de diseño `web/`, vía rama `gh-pages`).
+- **Trabajo:** TypeScript estricto, Jest (`jest-expo`), ESLint (`expo lint`), `expo-doctor`, README con icono `<img src="assets/icon.svg" width="64" height="64" alt="">` y secciones en español (`Cómo funciona`, `Publicación`, `Desarrollo`, `Stack`, `Estado`), `AGENTS.md` y `docs/ARCHITECTURE.md` propios, `.env`/`.env.*` ignorados salvo `.env.example`, secretos nunca versionados, nada de puertos públicos (LAN o tailnet de Tailscale, como `stack`) y sin carpetas nativas `ios/`/`android/` manuales (CNG/EAS).
+- **Credenciales:** el token de Expo vive fuera del repo (`~/.config/eas/EXPO_TOKEN`) y solo se inyecta en el entorno del comando de publicación; nunca se imprime ni se commitea.
+
+### Spokes de la ronda EAS
+
+| Spoke | Responsabilidad | Archivos / resultado |
+|---|---|---|
+| **Hub E4 · EAS y configuración** | Proyecto EAS `@arroyo46s-team/cauce`, instalación de `expo-updates ~58.0.25`, `eas.json` espejo de los hermanos, `app.json` con `owner`, `updates.url`, `extra.eas.projectId`, `runtimeVersion: "exposdk:58.0.0"` explícito, `ios.infoPlist`, `adaptiveIcon`, canal/rama `expo-go`, QR permanente | `expo/app.json`, `expo/eas.json`, `expo/.gitignore`, `expo/assets/icon.svg`, `expo/assets/android-icon-foreground.png`, `docs/expo-go-qr.png`; proyecto `faa91577-9e94-4635-a62d-fafd197875e4`; `eas channel:list` activo |
+| **Spoke E5 · QA (tests y lint)** | 6 suites Jest / 91 tests sobre lógica pura, API con `fetch` mockeado, demo/fixtures y soporte de pantallas; configuración ESLint con globals de Jest; corrección de los 39 problemas de lint (pureza de hooks, refs en render, imports duplicados) sin desactivar reglas | `expo/src/**/__tests__/`, `expo/eslint.config.js`, `expo/jest.setup.js`, `expo/package.json`; `npm test -- --runInBand` **6/6 suites · 91/91 tests**; `npm run lint` **0 errores/0 avisos**; `tsc --noEmit` 0 errores |
+| **Spoke E6 · Documentación** | README de `expo/` con el formato de los hermanos, `docs/ARCHITECTURE.md` con stack/contratos/tests/publicación EAS, `AGENTS.md` con reglas de Expo Go y EAS | `expo/README.md`, `expo/docs/ARCHITECTURE.md`, `expo/AGENTS.md`; sincronizados tras la QA y las correcciones del hub |
+| **Spoke E7 · Auditoría EAS independiente** | Revisión estática de `expo/` frente a la norma de la cuenta: publicación, `runtimeVersion`, canal, blur Android, back handler, `PanResponder`, tests/lint, privacidad; addendum posterior con re-comprobación | `docs/reviews/expo-eas-review.md` (informe + addendum): P0/P1 **resueltos**; P2/P3 advisories para EAS Build/tienda y límite de dispositivo físico; veredicto **lista para EAS Update / publicar** |
+
+### Correcciones aplicadas por el hub tras la auditoría
+
+- **P0 · `runtimeVersion`:** `app.json` pasa de la política `appVersion` (resolvía `1.0.0`) a `"exposdk:58.0.0"` explícito, compatible con Expo Go SDK 58; `runtimeversion:resolve` en iOS y Android devuelve `exposdk:58.0.0`.
+- **P1 · Canal `expo-go`:** creado y activo en EAS, apuntando a la rama `expo-go`; las publicaciones usan `--branch expo-go --environment production --platform all`.
+- **P1 · Blur Android:** `Glass.tsx` restringe `expo-blur` a iOS (`useBlur = blur && Platform.OS === 'ios'`); Android y web usan relleno translúcido + brillo especular, sin el warning de `blurTarget` ausente.
+- **P1 · Back Android:** `MainShell` registra `BackHandler` con `useFocusEffect(useCallback(...))` de `expo-router`, de modo que el listener solo existe cuando el shell tiene foco y `session/[id]` hace pop nativo.
+- **P2 · Gestos:** `onPanResponderTerminationRequest: () => true` en `ElCauceChart`, `StepPulseChart`, `InsightsHeatmap` y `TideClock` para ceder el gesto vertical al `ScrollView`.
+- **P2 · Robustez de formato:** `fmtDayAndTime` calcula la diferencia de días por calendario en la zona horaria (seguro en días de 23/25 h por DST); `fmtTokens` promociona de unidad antes de redondear para no mostrar «1000 mil»/«1000,0 M»; `computeMonthBudget` sanea un objetivo `NaN`.
+- **P2 · Iconos y build futuro:** `icon.svg` y foreground adaptativo Android con margen seguro; `ios.infoPlist` con `ITSAppUsesNonExemptEncryption`, `NSLocalNetworkUsageDescription` y ATS para red local (para futuros EAS Build/TestFlight).
+- **Publicación:** retirada del túnel anónimo ngrok (procesos detenidos, host devuelve 404) y publicación permanente con EAS Update desde el árbol limpio del commit `94f7e51`.
+
+### Verificación y publicación EAS
+
+- `npm test -- --runInBand`: **6 suites / 91 tests** en verde; `npm run lint`: 0 errores y 0 avisos; `npm run typecheck`: 0 errores; `npx expo-doctor`: **20/20**; `runtimeversion:resolve` iOS/Android: `exposdk:58.0.0`.
+- Primera publicación EAS (desde árbol aún sucio, grupo `843013de-3bf6-47bd-85b4-3edc77b061f6`) y publicación final desde el commit limpio `94f7e51f078ed87e1ac0b15480bffe89eb664810`: **grupo `f34d8688-883c-4c10-9d6e-d4ef7c29f5c0`**, iOS `01a2aa2a-3e14-7a1d-9e4f-c0bdfda79378`, Android `01a2aa2a-3e14-7a37-a4ba-007c15ba1ee7`, runtime `exposdk:58.0.0`, plataformas `android, ios`, 49/52 assets; `eas channel:list` confirma canal `expo-go` **Active** → rama `expo-go` → último grupo `f34d8688-…`.
+- Manifests públicos `https://u.expo.dev/faa91577-9e94-4635-a62d-fafd197875e4?runtime-version=exposdk%3A58.0.0&channel-name=expo-go&platform=ios|android` con cabeceras de cliente Expo: **HTTP 200 `multipart/mixed`** en iOS (21.761 bytes, 0,53 s) y Android (22.955 bytes, 0,19 s); los IDs del manifest coinciden con los updates publicados y `launchAsset` apunta a los bundles Hermes.
+- **Límites:** los bundles del CDN (`assets.eascdn.net`) requieren autorización de cliente Expo (`curl` → `403 Unauthorized asset request`), por lo que la verificación propia llega al manifest y a la confirmación de subida de EAS; y sigue sin haber iPhone/Android físico en este entorno, así que el render nativo, la háptica y los gestos solo se confirman abriendo el enlace permanente en Expo Go. El detalle y la evidencia están en [expo/PUBLISHED.md](../expo/PUBLISHED.md).
 
 ## Límites de la ejecución
 
