@@ -7,6 +7,10 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
+            // Static fallback so the phase crossfade never reveals the window background.
+            CauceMetrics.backdropGradient
+                .ignoresSafeArea()
+
             switch store.phase {
             case .onboarding:
                 // Onboarding sits directly on the shared backdrop; the tabbed screens

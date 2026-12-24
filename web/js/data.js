@@ -18,24 +18,41 @@ function modeKey(mode, baseUrl) {
   return mode === 'live' ? `live|${baseUrl || ''}` : 'demo';
 }
 
+export const URL_FORMAT_ERROR = 'La dirección no es válida. Usa el formato http://192.168.1.42:8787.';
+export const DEMO_DATA_ERROR = 'No se pudieron cargar los datos de ejemplo. Comprueba tu conexión y vuelve a intentarlo.';
+
+function isValidHostname(host) {
+  if (!host) return false;
+  if (host.includes('%') || /\s/.test(host)) return false;
+  if (host.startsWith('[') && host.endsWith(']')) {
+    return /^\[[0-9a-f:.]+\]$/i.test(host);
+  }
+  if (host === 'localhost') return true;
+  if (host.length > 253) return false;
+  const labels = host.split('.');
+  if (labels.some((label) => label.length === 0 || label.length > 63)) return false;
+  if (labels.every((label) => /^\d+$/.test(label))) {
+    if (labels.length !== 4) return false;
+    return labels.every((label) => Number(label) <= 255 && /^(0|[1-9]\d{0,2})$/.test(label));
+  }
+  return labels.every((label) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label));
+}
+
 export function normalizeBaseUrl(raw) {
-  let value = String(raw || '').trim();
+  const value = String(raw ?? '').trim();
   if (!value) return { error: 'Escribe la dirección del bridge, por ejemplo http://192.168.1.42:8787.' };
-  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) value = `http://${value}`;
+  if (/\s/.test(value)) return { error: URL_FORMAT_ERROR };
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `http://${value}`;
   let url;
   try {
-    url = new URL(value);
+    url = new URL(candidate);
   } catch {
-    return { error: 'La dirección no es válida. Usa el formato http://192.168.1.42:8787.' };
+    return { error: URL_FORMAT_ERROR };
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return { error: 'La dirección debe empezar por http:// o https://.' };
-  }
-  if (!url.hostname) return { error: 'La dirección no incluye un servidor válido.' };
-  url.hash = '';
-  url.search = '';
-  let base = url.origin + url.pathname.replace(/\/+$/, '');
-  return { baseUrl: base };
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return { error: URL_FORMAT_ERROR };
+  if (!isValidHostname(url.hostname)) return { error: URL_FORMAT_ERROR };
+  const baseUrl = url.origin + url.pathname.replace(/\/+$/, '');
+  return { baseUrl };
 }
 
 async function fetchJson(url, { token, timeoutMs = 6000, headers = {} } = {}) {
@@ -147,10 +164,14 @@ export async function loadSnapshot({ mode, baseUrl, token, range, force = false 
   } else {
     const file = DEMO_SNAPSHOT_FILES[range];
     if (!file) throw new Error('Rango de datos no disponible.');
-    const response = await fetch(file, { cache: 'no-cache' });
-    if (!response.ok) throw new Error(`No se pudo cargar ${file} (estado ${response.status}).`);
-    data = await response.json();
-    if (!data || !data.summary || !data.series) throw new Error('Los datos de ejemplo no tienen el formato esperado.');
+    try {
+      const response = await fetch(file, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      data = await response.json();
+      if (!data || typeof data !== 'object' || !data.summary || !data.series) throw new Error('Formato inesperado');
+    } catch {
+      throw new Error(DEMO_DATA_ERROR);
+    }
   }
   snapshotCache.set(key, data);
   return data;
@@ -166,19 +187,19 @@ export function clearCacheFor(mode, baseUrl) {
 async function loadDemoDetailsFile() {
   if (demoDetails) return demoDetails;
   if (!demoDetailsPromise) {
-    demoDetailsPromise = fetch('data/demo-session-details.json', { cache: 'no-cache' })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`No se pudo cargar el detalle de sesiones (estado ${response.status}).`);
-        return response.json();
-      })
-      .then((json) => {
+    demoDetailsPromise = (async () => {
+      try {
+        const response = await fetch('data/demo-session-details.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        if (!json || typeof json !== 'object') throw new Error('Formato inesperado');
         demoDetails = json;
         return json;
-      })
-      .catch((error) => {
+      } catch {
         demoDetailsPromise = null;
-        throw error;
-      });
+        throw new Error(DEMO_DATA_ERROR);
+      }
+    })();
   }
   return demoDetailsPromise;
 }

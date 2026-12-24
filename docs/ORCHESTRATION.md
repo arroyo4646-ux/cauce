@@ -48,7 +48,7 @@ Cauce se construyó en una sesión desatendida usando una topología **hub-and-s
 
 - **Nombre y mundo:** *Cauce* y *Observatorio de marea*. Se descartaron explícitamente el dashboard oscuro con tarjetas KPI repetidas, los degradados morados y el glassmorphism decorativo sin función. El vidrio aparece donde hay instrumentos flotando sobre el agua; los datos dentro de un panel usan tinta y hairlines.
 - **Colores de datos:** caché = verde profundo, entrada = aqua, salida = coral, razonamiento = ámbar. Los deltas usan el mismo vocabulario semántico (subir coste o latencia es coral; bajar es aqua).
-- **Escala del demo:** el objetivo mensual por defecto es 600 M tokens para que la *Marea del mes* tenga una historia realista (≈ 80 % del mes y una proyección ligeramente por encima del ritmo) con los totales demo de 30 días.
+- **Escala del demo:** el objetivo mensual por defecto es 600 M tokens. Con los datos demo de diciembre (412,0 M, 68,7 % del mes), la *Marea del mes* proyecta 555,3 M, un 7,5 % por debajo del ritmo; una historia realista y legible.
 - **Privacidad por diseño:** el contrato prohíbe devolver prompts, texto, razonamiento o credenciales; el generador demo es sintético y el validador `tools/validate-fixtures.mjs` comprueba que no aparezcan claves prohibidas.
 - **Sin dependencias:** bridge con `node:sqlite` y `node:http`; web con HTML/CSS/ES modules; iOS solo SwiftUI/Foundation/Security. Esto reduce la superficie de fallo y hace el repo reproducible.
 
