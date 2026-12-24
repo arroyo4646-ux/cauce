@@ -35,7 +35,6 @@
 .bg-water .water-drift-alt {
   transform-box: fill-box;
   transform-origin: center;
-  will-change: transform, opacity;
 }
 
 .bg-water .water-drift {
@@ -116,7 +115,6 @@ html[data-theme="light"] .bg-water .water-aqua {
 .bathy .drift-b {
   transform-box: fill-box;
   transform-origin: center;
-  will-change: transform;
 }
 
 .bathy .drift-a {
@@ -471,6 +469,16 @@ html[data-theme="light"] .bg-water .water-aqua {
   background-color: var(--row-fill-strong);
 }
 
+.pill-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  background-color: transparent;
+}
+
+.pill-btn:disabled:active {
+  transform: none;
+}
+
 .pill-btn:active {
   transform: scale(0.965);
 }
@@ -487,6 +495,17 @@ html[data-theme="light"] .bg-water .water-aqua {
 .pill-btn[aria-pressed="true"] .icon-play,
 .pill-btn[aria-pressed="false"] .icon-pause {
   display: none;
+}
+
+.motion-system-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  max-width: 240px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--muted);
 }
 
 .bridge-note {
@@ -578,7 +597,6 @@ html[data-theme="light"] .bg-water .water-aqua {
   color: var(--stage-contour);
   opacity: 0.95;
   animation: auraBreathe 13s ease-in-out infinite alternate;
-  will-change: transform, opacity;
 }
 
 .phone-aura svg {

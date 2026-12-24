@@ -265,6 +265,28 @@ function screenErrorActions(screen) {
   return actions;
 }
 
+const ERROR_FALLBACK = {
+  ahora: 'No se pudieron cargar los datos de ejemplo. Comprueba tu conexión y vuelve a intentarlo.',
+  sesiones: 'No se pudieron cargar las sesiones. Comprueba tu conexión y vuelve a intentarlo.',
+  analisis: 'No se pudo cargar el análisis. Comprueba tu conexión y vuelve a intentarlo.',
+  detalle: 'No se pudo cargar la sesión. Comprueba tu conexión y vuelve a intentarlo.',
+  actualizar: 'No se pudieron actualizar los datos. Comprueba tu conexión y vuelve a intentarlo.',
+};
+
+function friendlyError(err, fallback) {
+  const raw = err && typeof err.message === 'string' ? err.message.trim() : '';
+  if (!raw) return fallback;
+  const spanish = /[áéíóúüñ¿¡]|\b(no se|no hay|comprueba|inválid|sesión|datos de ejemplo|sin conexión|el servidor|la dirección|el bridge|tardó demasiado|no encontrada|sin datos|conexión|vuelve a intentarlo|demasiado|sin respuesta|sin llamadas)\b/i.test(
+    raw,
+  );
+  return spanish ? raw : fallback;
+}
+
+function demoPillHTML() {
+  if (state.mode !== 'demo') return '';
+  return '<span class="demo-pill" aria-label="Datos de ejemplo"><i aria-hidden="true"></i>Datos de ejemplo</span>';
+}
+
 /* ============================================================
    Theme
    ============================================================ */
@@ -279,7 +301,9 @@ function applyTheme(theme, { persist = true } = {}) {
     btn.setAttribute('aria-pressed', String(btn.dataset.themeSet === state.theme));
   });
   $$('#ajustesContent [data-action="set-theme"]').forEach((btn) => {
-    btn.setAttribute('aria-checked', String(btn.dataset.theme === state.theme));
+    const checked = btn.dataset.theme === state.theme;
+    btn.setAttribute('aria-checked', String(checked));
+    btn.tabIndex = checked ? 0 : -1;
   });
   // Repaint canvases with the new palette.
   for (const key of ['ribbon', 'cauce', 'tide', 'pulse']) {
@@ -309,12 +333,23 @@ function setTheme(theme) {
    ============================================================ */
 
 function effectiveMotion() {
+  // One precedence: the system's Reduce Motion always wins.
+  if (motionQuery.matches) return false;
   if (state.motionPref === 'on') return true;
   if (state.motionPref === 'off') return false;
-  return !motionQuery.matches;
+  return true;
 }
 
 function applyMotionUI({ persist = false } = {}) {
+  const reduced = motionQuery.matches;
+  if (reduced && state.motionPref === 'on') {
+    state.motionPref = null;
+    try {
+      localStorage.removeItem('cauce.motion');
+    } catch {
+      /* ignore */
+    }
+  }
   const on = effectiveMotion();
   htmlEl.dataset.motion = on ? 'on' : 'off';
   if (persist) {
@@ -329,20 +364,37 @@ function applyMotionUI({ persist = false } = {}) {
   }
   motion.setEnabled(on);
   const toggle = document.getElementById('motionToggle');
-  if (toggle) toggle.setAttribute('aria-pressed', String(on));
+  if (toggle) {
+    toggle.disabled = reduced;
+    toggle.setAttribute('aria-pressed', String(on));
+    toggle.setAttribute('aria-disabled', String(reduced));
+    if (reduced) toggle.setAttribute('aria-describedby', 'motionSystemNoteStage');
+    else toggle.removeAttribute('aria-describedby');
+  }
   const stateLabel = document.getElementById('motionState');
   if (stateLabel) stateLabel.textContent = on ? 'Sí' : 'No';
+  const stageNote = document.getElementById('motionSystemNoteStage');
+  if (stageNote) stageNote.hidden = !reduced;
   const setSwitch = $('#ajustesContent [data-action="toggle-motion"]');
-  if (setSwitch) setSwitch.setAttribute('aria-checked', String(on));
+  if (setSwitch) {
+    setSwitch.disabled = reduced;
+    setSwitch.setAttribute('aria-checked', String(on));
+    setSwitch.setAttribute('aria-disabled', String(reduced));
+    if (reduced) setSwitch.setAttribute('aria-describedby', 'motionSystemNote');
+    else setSwitch.removeAttribute('aria-describedby');
+  }
+  const setNote = document.getElementById('motionSystemNote');
+  if (setNote) setNote.hidden = !reduced;
 }
 
 function toggleMotion() {
+  if (motionQuery.matches) return;
   state.motionPref = effectiveMotion() ? 'off' : 'on';
   applyMotionUI({ persist: true });
 }
 
 motionQuery.addEventListener?.('change', () => {
-  if (state.motionPref == null) applyMotionUI();
+  applyMotionUI();
 });
 
 /* ============================================================
@@ -674,7 +726,7 @@ async function loadAhora({ force = false, silent = false } = {}) {
     if (dataState.ahora.modeKey !== mk) return;
     const cur = dataState.ahora;
     cur.loading = false;
-    cur.error = err?.message || 'No se pudieron cargar los datos de ejemplo.';
+    cur.error = friendlyError(err, ERROR_FALLBACK.ahora);
     cur.rendered = false;
     if (state.mode === 'live') state.liveOk = false;
     if (state.screen === 'ahora') renderAhora();
@@ -685,7 +737,7 @@ function ahoraSkeletonHTML() {
   return `
     <header class="large-header">
       <div>
-        <h2 class="large-title" id="ahoraTitle">Ahora</h2>
+        <div class="title-row"><h2 class="large-title" id="ahoraTitle">Ahora</h2>${demoPillHTML()}</div>
         <p class="header-sub">Cargando datos…</p>
       </div>
       <div class="header-actions">
@@ -772,7 +824,7 @@ function renderAhora() {
     if (ds.error) {
       content.innerHTML = `
         <header class="large-header">
-          <div><h2 class="large-title" id="ahoraTitle">Ahora</h2><p class="header-sub">Sin datos disponibles</p></div>
+          <div><div class="title-row"><h2 class="large-title" id="ahoraTitle">Ahora</h2>${demoPillHTML()}</div><p class="header-sub">Sin datos disponibles</p></div>
         </header>
         ${errorPanelHTML({
           title: 'No se pudieron cargar los datos',
@@ -800,9 +852,10 @@ function renderAhora() {
   const lastActivity = snapshot.sessions?.[0]?.updatedAt;
   const legend = [
     ['Caché', 'var(--teal)'],
+    ...((summary.cacheWriteTokens || 0) > 0 ? [['Caché esc.', 'var(--sky)']] : []),
     ['Entrada', 'var(--aqua)'],
-    ['Salida', 'var(--coral)'],
     ['Razonamiento', 'var(--amber)'],
+    ['Salida', 'var(--coral)'],
   ];
   const vitals = [
     { cls: 'w-a', label: 'Caché', color: 'var(--teal)', value: fmtPct(summary.cacheHitRate), cap: 'aciertos' },
@@ -829,13 +882,13 @@ function renderAhora() {
       <div class="panel now-panel glass">
         <div class="panel-head-row">
           <h3 class="panel-title">Ahora mismo</h3>
-          <span class="pulse-label"><span class="pulse-dot" aria-hidden="true"></span>En curso</span>
+          <span class="pulse-label"><span class="pulse-dot" aria-hidden="true"></span>En curso${state.mode === 'demo' ? ' · ejemplo' : ''}<span class="now-relative"> · ${fmtRelative(active.updatedAt, ref)}</span></span>
         </div>
         <button class="now-session" type="button" data-action="open-session" data-session-id="${esc(active.id)}">
           ${modelOrb(active.model, 36)}
           <span class="now-info">
             <span class="now-title">${esc(active.title || 'Sesión sin título')}</span>
-            <span class="now-meta">${esc(active.project?.name || 'Sin proyecto')} · ${esc(active.model?.shortName || active.model?.name || 'Modelo')} · ${fmtRelative(active.updatedAt, ref)}</span>
+            <span class="now-meta">${esc(active.project?.name || 'Sin proyecto')} · ${esc(active.model?.shortName || active.model?.name || 'Modelo')}</span>
           </span>
           <span class="now-right">
             <span class="now-tokens num">${fmtTokens(active.totalTokens)}</span>
@@ -894,7 +947,7 @@ function renderAhora() {
   content.innerHTML = `
     <header class="large-header">
       <div>
-        <h2 class="large-title" id="ahoraTitle">Ahora</h2>
+        <div class="title-row"><h2 class="large-title" id="ahoraTitle">Ahora</h2>${demoPillHTML()}</div>
         <p class="header-sub">${esc(fmtDateLong(snapshot.generatedAt, tz))}</p>
       </div>
       <div class="header-actions">
@@ -909,7 +962,7 @@ function renderAhora() {
         : ''
     }
     <div class="panel cauce-panel glass">
-      <p class="panel-caption">Hoy · ${esc(fmtDateLong(snapshot.generatedAt, tz))}</p>
+      <p class="panel-caption">Hoy · flujo por hora</p>
       <div class="cauce-hero">
         <div class="cauce-total-block">
           <span class="cauce-total num">${fmtTokens(summary.totalTokens)}</span>
@@ -923,8 +976,8 @@ function renderAhora() {
         ${legend.map(([label, color]) => `<span class="legend-item"><i class="legend-dot" style="background:${color}"></i>${label}</span>`).join('')}
       </div>
       <div class="cauce-plot">
-        <canvas id="cauceCanvas" class="cauce-canvas" tabindex="0" role="img" aria-label="El Cauce: gráfico de flujo por hora"></canvas>
-        <div class="chart-callout" id="cauceCallout" aria-hidden="true"></div>
+        <canvas id="cauceCanvas" class="cauce-canvas" tabindex="0" role="img" aria-roledescription="gráfico interactivo" aria-label="El Cauce: gráfico de flujo por hora"></canvas>
+        <div class="chart-callout" id="cauceCallout" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
     </div>
 
@@ -1005,7 +1058,7 @@ async function refreshAhora() {
     state.liveOk = true;
   } catch (err) {
     if (currentModeKey() !== mk) return;
-    ds.error = err?.message || 'No se pudo actualizar.';
+    ds.error = friendlyError(err, ERROR_FALLBACK.actualizar);
     state.liveOk = false;
   }
   state.ahoraRefreshing = false;
@@ -1067,7 +1120,7 @@ async function loadSesiones({ force = false } = {}) {
     if (dataState.sesiones.modeKey !== mk) return;
     const cur = dataState.sesiones;
     cur.loading = false;
-    cur.error = err?.message || 'No se pudieron cargar las sesiones.';
+    cur.error = friendlyError(err, ERROR_FALLBACK.sesiones);
     cur.rendered = false;
     if (state.mode === 'live') state.liveOk = false;
     if (state.screen === 'sesiones') renderSesiones();
@@ -1077,7 +1130,7 @@ async function loadSesiones({ force = false } = {}) {
 function sesionesSkeletonHTML() {
   return `
     <header class="large-header">
-      <div><h2 class="large-title" id="sesionesTitle">Sesiones</h2><p class="header-sub">Cargando sesiones…</p></div>
+      <div><div class="title-row"><h2 class="large-title" id="sesionesTitle">Sesiones</h2>${demoPillHTML()}</div><p class="header-sub">Cargando sesiones…</p></div>
     </header>
     <div class="skeleton" style="height:52px;border-radius:18px;margin-bottom:10px" aria-hidden="true"></div>
     <div class="skeleton" style="height:44px;border-radius:999px;width:78%;margin-bottom:14px" aria-hidden="true"></div>
@@ -1176,6 +1229,12 @@ function sessionsChipsHTML(snapshot) {
     </div>`;
 }
 
+function sessionResultsText(snapshot) {
+  const n = filteredSessions(snapshot).length;
+  if (n === 0) return 'Ninguna sesión coincide';
+  return n === 1 ? '1 sesión coincide' : `${fmtInt(n)} sesiones coinciden`;
+}
+
 function renderSesiones() {
   const ds = dataState.sesiones;
   const content = document.getElementById('sesionesContent');
@@ -1186,7 +1245,7 @@ function renderSesiones() {
     if (ds.error) {
       content.innerHTML = `
         <header class="large-header">
-          <div><h2 class="large-title" id="sesionesTitle">Sesiones</h2><p class="header-sub">Sin datos disponibles</p></div>
+          <div><div class="title-row"><h2 class="large-title" id="sesionesTitle">Sesiones</h2>${demoPillHTML()}</div><p class="header-sub">Sin datos disponibles</p></div>
         </header>
         ${errorPanelHTML({ title: 'No se pudieron cargar las sesiones', text: ds.error, actions: screenErrorActions('sesiones') })}`;
     } else {
@@ -1207,18 +1266,21 @@ function renderSesiones() {
   content.innerHTML = `
     <header class="large-header">
       <div>
-        <h2 class="large-title" id="sesionesTitle">Sesiones</h2>
+        <div class="title-row"><h2 class="large-title" id="sesionesTitle">Sesiones</h2>${demoPillHTML()}</div>
         <p class="header-sub">${esc(caption)}</p>
       </div>
     </header>
-    <div class="search-wrap">
-      <span class="search-icon" aria-hidden="true">${icon('search', 18)}</span>
-      <label class="sr-only" for="sessionsSearch">Buscar sesiones por título, modelo o proyecto</label>
-      <input class="search-field" id="sessionsSearch" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Título, modelo o proyecto" value="${esc(state.sessions.query)}" enterkeyhint="search">
-      <button class="search-clear" type="button" data-action="clear-search" aria-label="Borrar búsqueda" ${state.sessions.query ? '' : 'hidden'}>${icon('close', 15)}</button>
+    <div class="sessions-tools" id="sessionsTools">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">${icon('search', 18)}</span>
+        <label class="sr-only" for="sessionsSearch">Buscar sesiones por título, modelo o proyecto</label>
+        <input class="search-field" id="sessionsSearch" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Título, modelo o proyecto" value="${esc(state.sessions.query)}" enterkeyhint="search">
+        <button class="search-clear" type="button" data-action="clear-search" aria-label="Borrar búsqueda" ${state.sessions.query ? '' : 'hidden'}>${icon('close', 15)}</button>
+      </div>
+      ${sessionsChipsHTML(snapshot)}
     </div>
-    ${sessionsChipsHTML(snapshot)}
     <div id="sessionsList">${sessionsListHTML(snapshot)}</div>
+    <p class="sr-only" id="sessionsLive" role="status" aria-live="polite">${esc(sessionResultsText(snapshot))}</p>
     <p class="data-foot">${state.mode === 'live' ? 'En vivo · todas las sesiones del bridge' : 'Datos de ejemplo · todas las sesiones del periodo'}</p>`;
 
   ds.rendered = true;
@@ -1232,6 +1294,8 @@ function renderSessionsListOnly() {
   if (list) list.innerHTML = sessionsListHTML(ds.snapshot);
   const clearBtn = $('[data-action="clear-search"]');
   if (clearBtn) clearBtn.hidden = !state.sessions.query;
+  const live = document.getElementById('sessionsLive');
+  if (live) live.textContent = sessionResultsText(ds.snapshot);
 }
 
 function syncSessionChips() {
@@ -1422,7 +1486,10 @@ function renderDetail() {
         ${detailStatusPill(session)}
       </div>
       <h3 class="detail-title">${esc(session.title || 'Sesión sin título')}</h3>
-      <p class="detail-meta">${esc(session.project?.name || 'Sin proyecto')} · ${esc(dateText)}</p>
+      <div class="detail-meta-row">
+        <p class="detail-meta">${esc(session.project?.name || 'Sin proyecto')} · ${esc(dateText)}</p>
+        ${demoPillHTML()}
+      </div>
       <div class="detail-figures">
         <div>
           <span class="detail-total num">${fmtTokens(session.totalTokens)}</span>
@@ -1449,9 +1516,9 @@ function renderDetail() {
         <h3 class="panel-title">Pulso de la sesión</h3>
         <span class="panel-caption num">${fmtCount(steps.length, 'paso', 'pasos')}</span>
       </div>
-      <div class="pulse-callout" id="pulseCallout"></div>
+      <div class="pulse-callout" id="pulseCallout" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="pulse-plot">
-        <canvas id="pulseCanvas" class="pulse-canvas" tabindex="0" role="img" aria-label="Pulso de la sesión por pasos"></canvas>
+        <canvas id="pulseCanvas" class="pulse-canvas" tabindex="0" role="img" aria-roledescription="gráfico interactivo" aria-label="Pulso de la sesión por pasos"></canvas>
       </div>
       <div class="pulse-axis" aria-hidden="true"><span>inicio</span><span>fin</span></div>
       <div class="facts-grid">
@@ -1507,7 +1574,7 @@ async function loadDetail(id, { force = false } = {}) {
   } catch (err) {
     if (state.detail.id !== reqId || state.detail.modeKey !== mk) return;
     state.detail.loading = false;
-    state.detail.error = err?.message || 'No se pudo cargar la sesión.';
+    state.detail.error = friendlyError(err, ERROR_FALLBACK.detalle);
     renderDetail();
   }
 }
@@ -1566,7 +1633,7 @@ function goBackFromDetail() {
 
 function rangeSubtitle(ds) {
   const label = RANGE_LABELS[ds.range] || '';
-  if (!ds.snapshot) return `${label} · cargando…`;
+  if (!ds.snapshot) return ds.error ? `${label} · sin datos` : `${label} · cargando…`;
   const snap = ds.snapshot;
   const tz = tzOf(snap);
   if (ds.range === 'today') return `Hoy · ${fmtDateLong(snap.generatedAt, tz)}`;
@@ -1574,15 +1641,17 @@ function rangeSubtitle(ds) {
 }
 
 function rangeChipsHTML() {
-  return RANGES.map(
-    (r) =>
-      `<button class="chip" type="button" role="radio" data-action="set-range" data-range="${r}" aria-checked="${state.analisisRange === r}">${RANGE_LABELS[r]}</button>`,
-  ).join('');
+  return RANGES.map((r) => {
+    const checked = state.analisisRange === r;
+    return `<button class="chip" type="button" role="radio" data-action="set-range" data-range="${r}" aria-checked="${checked}" tabindex="${checked ? 0 : -1}">${RANGE_LABELS[r]}</button>`;
+  }).join('');
 }
 
 function syncRangeChips() {
   $$('#analisisContent [data-action="set-range"]').forEach((btn) => {
-    btn.setAttribute('aria-checked', String(btn.dataset.range === state.analisisRange));
+    const checked = btn.dataset.range === state.analisisRange;
+    btn.setAttribute('aria-checked', String(checked));
+    btn.tabIndex = checked ? 0 : -1;
   });
 }
 
@@ -1590,7 +1659,7 @@ function analisisHeaderHTML(subtitle) {
   return `
     <header class="large-header">
       <div>
-        <h2 class="large-title" id="analisisTitle">Análisis</h2>
+        <div class="title-row"><h2 class="large-title" id="analisisTitle">Análisis</h2>${demoPillHTML()}</div>
         <p class="header-sub" id="analisisSub">${esc(subtitle)}</p>
       </div>
     </header>
@@ -1692,6 +1761,11 @@ function budgetValues() {
   };
 }
 
+function waterFillValue(b) {
+  if (!b || b.waterWidth <= 0) return 0;
+  return Math.max(0.08, Math.min(1, b.waterWidth / 100));
+}
+
 function budgetPanelHTML() {
   const b = budgetValues();
   if (!b) {
@@ -1704,7 +1778,7 @@ function budgetPanelHTML() {
   }
   const { info } = b;
   const captionLabel = info.usesMonth ? `Marea de ${info.label.toLowerCase()}` : 'Marea de los últimos 30 días';
-  const waterStyle = b.waterWidth <= 0 ? 'width:0;min-width:0' : `width:${b.waterWidth.toFixed(2)}%`;
+  const waterStyle = `--fill:${waterFillValue(b).toFixed(4)}`;
   const aria = `${captionLabel}: ${b.pctText} del objetivo mensual. ${b.caption}. ${b.pace}.`;
   return `
     <section class="panel budget-panel glass" id="budgetPanel" aria-labelledby="budgetTitle">
@@ -1742,13 +1816,7 @@ function updateBudgetPanel() {
   if (capEl) capEl.textContent = b.caption;
   const water = panel.querySelector('.tide-water');
   if (water) {
-    if (b.waterWidth <= 0) {
-      water.style.width = '0%';
-      water.style.minWidth = '0px';
-    } else {
-      water.style.minWidth = '';
-      water.style.width = `${b.waterWidth.toFixed(2)}%`;
-    }
+    water.style.setProperty('--fill', waterFillValue(b).toFixed(4));
   }
   const paceEl = panel.querySelector('.budget-pace');
   if (paceEl) {
@@ -1899,7 +1967,7 @@ function efficiencyHTML(snapshot) {
   rows.push(
     ledgerRowHTML({
       label: 'Aciertos de caché',
-      caption: 'cacheRead / entrada efectiva',
+      caption: 'caché leída / entrada efectiva',
       value: fmtPct(s.cacheHitRate),
       delta: deltaObj(snapshot, 'cacheHitRate'),
       track: { pct: s.cacheHitRate * 100, cls: '' },
@@ -2091,7 +2159,7 @@ function projectsPanelHTML(snapshot) {
       <div class="project-row">
         <div class="project-head">
           <span class="project-name">${esc(pr.name)}</span>
-          <span class="project-tokens num">${fmtTokens(pr.totalTokens)}</span>
+          <span class="project-right"><span class="project-tokens num">${fmtTokens(pr.totalTokens)}</span><span class="project-share num">${fmtPct(pr.share)}</span></span>
         </div>
         <div class="project-meta num">${fmtCount(pr.sessions, 'sesión', 'sesiones')} · última actividad ${fmtRelative(pr.lastActiveAt, ref)}</div>
         <div class="project-bar${effectiveMotion() ? ' animate' : ''}" style="--i:${i}" aria-hidden="true"><span style="width:${clamp((pr.share || 0) * 100, 2, 100).toFixed(1)}%"></span></div>
@@ -2139,8 +2207,8 @@ function analisisBodyHTML(snapshot, { sweep = false } = {}) {
         <span class="panel-caption">24 horas · tokens</span>
       </div>
       <div class="tide-wrap">
-        <canvas id="tideCanvas" class="tide-canvas" tabindex="0" role="img" aria-label="Reloj de marea de 24 horas"></canvas>
-        <div class="tide-center" aria-live="off">
+        <canvas id="tideCanvas" class="tide-canvas" tabindex="0" role="img" aria-roledescription="gráfico interactivo" aria-label="Reloj de marea de 24 horas"></canvas>
+        <div class="tide-center" aria-live="polite" aria-atomic="true">
           <span class="tide-center-label" id="tideLabel">Tu hora pico</span>
           <strong class="tide-center-time num" id="tideTime">${peakTime}</strong>
           <span class="tide-center-sub num" id="tideSub">${fmtPct(peakShare)} del flujo</span>
@@ -2420,7 +2488,7 @@ async function fetchAnalisis(range, { force = false, animateFrom = null, sweep =
     if (reqToken !== analisisReqToken) return;
     const cur = dataState.analisis;
     cur.loading = false;
-    cur.error = err?.message || 'No se pudo cargar el análisis.';
+    cur.error = friendlyError(err, ERROR_FALLBACK.analisis);
     cur.snapshot = null;
     cur.monthly = null;
     cur.rendered = false;
@@ -2539,7 +2607,7 @@ function renderAjustes() {
             ${refreshOpts
               .map(
                 ([val, label]) =>
-                  `<button type="button" role="radio" aria-checked="${state.refreshEvery === val}" data-action="set-refresh" data-interval="${val}">${label}</button>`,
+                  `<button type="button" role="radio" aria-checked="${state.refreshEvery === val}" tabindex="${state.refreshEvery === val ? 0 : -1}" data-action="set-refresh" data-interval="${val}">${label}</button>`,
               )
               .join('')}
           </div>
@@ -2579,8 +2647,8 @@ function renderAjustes() {
             <span class="set-sub">Marea: océano nocturno. Amanecer: niebla de sal y coral.</span>
           </div>
           <div class="seg-mini wide" role="radiogroup" aria-label="Tema de la app">
-            <button type="button" role="radio" aria-checked="${state.theme === 'dark'}" data-action="set-theme" data-theme="dark">${icon('moon', 14)}Marea</button>
-            <button type="button" role="radio" aria-checked="${state.theme === 'light'}" data-action="set-theme" data-theme="light">${icon('sun', 14)}Amanecer</button>
+            <button type="button" role="radio" aria-checked="${state.theme === 'dark'}" tabindex="${state.theme === 'dark' ? 0 : -1}" data-action="set-theme" data-theme="dark">${icon('moon', 14)}Marea</button>
+            <button type="button" role="radio" aria-checked="${state.theme === 'light'}" tabindex="${state.theme === 'light' ? 0 : -1}" data-action="set-theme" data-theme="light">${icon('sun', 14)}Amanecer</button>
           </div>
         </div>
       </div>
@@ -2601,8 +2669,9 @@ function renderAjustes() {
             <span class="set-label">Movimiento</span>
             <span class="set-sub">Corrientes, oleaje y transiciones animadas.</span>
           </div>
-          ${switchHTML({ checked: effectiveMotion(), action: 'toggle-motion', label: 'Movimiento' })}
+          ${switchHTML({ checked: effectiveMotion(), action: 'toggle-motion', label: 'Movimiento', disabled: motionQuery.matches })}
         </div>
+        <p class="set-note motion-system-note" id="motionSystemNote"${motionQuery.matches ? '' : ' hidden'}>Reduce Motion está activo en el sistema.</p>
       </div>
     </section>
 
@@ -2630,11 +2699,16 @@ function renderAjustes() {
           Repositorio en GitHub
           ${icon('external', 15)}
         </a>
+        <button class="set-link" type="button" data-action="view-intro">
+          Ver la introducción
+          ${icon('chevronRight', 15)}
+        </button>
         <button class="set-danger" type="button" data-action="reset-onboarding">${icon('reset', 16)}Volver a la introducción</button>
       </div>
     </section>
     <p class="data-foot">Cauce · vista previa de diseño en HTML</p>`;
 
+  applyMotionUI();
   if (scroller) scroller.scrollTop = scroll;
 }
 
@@ -2705,7 +2779,9 @@ function setRefreshEvery(value) {
   state.refreshEvery = num;
   writeStorage('cauce.refresh', String(num));
   $$('#ajustesContent [data-action="set-refresh"]').forEach((btn) => {
-    btn.setAttribute('aria-checked', String(Number(btn.dataset.interval) === num));
+    const checked = Number(btn.dataset.interval) === num;
+    btn.setAttribute('aria-checked', String(checked));
+    btn.tabIndex = checked ? 0 : -1;
   });
   configureAutoRefresh();
 }
@@ -2805,7 +2881,10 @@ function resetSheetForm() {
   form?.reset();
   const url = document.getElementById('connUrl');
   const token = document.getElementById('connToken');
-  if (url) url.value = state.baseUrl || 'http://192.168.1.42:8787';
+  if (url) {
+    url.value = state.baseUrl || 'http://192.168.1.42:8787';
+    url.removeAttribute('aria-invalid');
+  }
   if (token) token.value = '';
   const err = document.getElementById('connError');
   if (err) err.hidden = true;
@@ -2841,7 +2920,11 @@ function showSheetError(message, { focusField = false } = {}) {
     }
   }
   if (focusField) {
-    document.getElementById('connUrl')?.focus();
+    const urlInput = document.getElementById('connUrl');
+    if (urlInput) {
+      urlInput.setAttribute('aria-invalid', 'true');
+      urlInput.focus();
+    }
   } else if (err) {
     if (!err.hasAttribute('tabindex')) err.setAttribute('tabindex', '-1');
     err.focus({ preventScroll: true });
@@ -2945,6 +3028,7 @@ async function handleConnectSubmit(event) {
     showSheetError(norm.error, { focusField: true });
     return;
   }
+  urlInput.removeAttribute('aria-invalid');
   if (errBox) errBox.hidden = true;
   setSheetBusy(true);
   const context = state.sheet.context;
@@ -3008,7 +3092,7 @@ function handleAction(action, target) {
             dataState.ahora.rendered = false;
             state.liveOk = true;
           } catch (err) {
-            dataState.ahora.error = err?.message || 'No se pudo actualizar.';
+            dataState.ahora.error = friendlyError(err, ERROR_FALLBACK.actualizar);
             state.liveOk = false;
           }
           state.ahoraRefreshing = false;
@@ -3118,6 +3202,10 @@ function handleAction(action, target) {
     case 'reset-onboarding':
       openConfirmDialog(target);
       break;
+    case 'view-intro':
+      navigateTo('inicio', { mode: 'fade' });
+      queueFocus('#connectBtn', effectiveMotion() ? 220 : 0);
+      break;
     default:
       break;
   }
@@ -3163,12 +3251,39 @@ function wireEvents() {
     if (e.target.closest('[data-dialog-dismiss]')) closeConfirmDialog();
   });
 
-  // Search input
+  // Search input + URL field hygiene
   deviceScreen.addEventListener('input', (e) => {
     if (e.target && e.target.id === 'sessionsSearch') {
       state.sessions.query = e.target.value;
       renderSessionsListOnly();
+    } else if (e.target && e.target.id === 'connUrl') {
+      e.target.removeAttribute('aria-invalid');
     }
+  });
+
+  // Arrow-key navigation for radio groups (range chips, theme segment, refresh interval)
+  deviceScreen.addEventListener('keydown', (e) => {
+    const radio = e.target && e.target.closest ? e.target.closest('[role="radio"]') : null;
+    if (!radio || !deviceScreen.contains(radio)) return;
+    const group = radio.closest('[role="radiogroup"]');
+    if (!group) return;
+    const items = $$('[role="radio"]', group).filter((el) => !el.disabled);
+    if (!items.length) return;
+    const idx = items.indexOf(radio);
+    let next = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = items[(idx + 1) % items.length];
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = items[(idx - 1 + items.length) % items.length];
+    else if (e.key === 'Home') next = items[0];
+    else if (e.key === 'End') next = items[items.length - 1];
+    else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      radio.click();
+      return;
+    }
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+    next.click();
   });
 
   // Connection sheet controls

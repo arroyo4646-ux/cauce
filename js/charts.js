@@ -409,7 +409,7 @@ const CAUCE_LAYERS = [
   { key: 'cacheReadTokens', label: 'Caché', colorKey: 'teal' },
   { key: 'cacheWriteTokens', label: 'Caché esc.', colorKey: 'sky' },
   { key: 'inputTokens', label: 'Entrada', colorKey: 'aqua' },
-  { key: 'reasoningTokens', label: 'Razon.', colorKey: 'amber' },
+  { key: 'reasoningTokens', label: 'Razonamiento', colorKey: 'amber' },
   { key: 'outputTokens', label: 'Salida', colorKey: 'coral' },
 ];
 
@@ -473,7 +473,7 @@ export function createCauce(canvas, { calloutEl, onTick } = {}) {
   function layout() {
     const w = state.w;
     const h = state.h;
-    const padL = 4;
+    const padL = 44;
     const padR = 4;
     const padT = 8;
     const padB = 22;
@@ -503,25 +503,29 @@ export function createCauce(canvas, { calloutEl, onTick } = {}) {
     const yOf = (v) => plotBottom - (v / maxVal) * (plotH * 0.93);
     const t = isStatic ? STATIC_T : now;
 
-    // gridlines
+    // horizontal reference grid + Y labels (max, half, zero)
+    const yMax = yOf(maxVal);
+    const yMid = yOf(maxVal / 2);
     ctx.lineWidth = 1;
-    for (const f of [0.25, 0.5, 0.75]) {
-      const y = Math.round(plotBottom - plotH * f) + 0.5;
-      ctx.strokeStyle = rgba(p.ink, p.isLight ? 0.08 : 0.075);
+    for (const y of [yMax, yMid, plotBottom]) {
+      const yy = Math.round(y) + 0.5;
+      const isBase = y === plotBottom;
+      ctx.strokeStyle = rgba(p.ink, isBase ? (p.isLight ? 0.14 : 0.13) : p.isLight ? 0.085 : 0.08);
       ctx.beginPath();
-      ctx.moveTo(xFirst, y);
-      ctx.lineTo(xLast, y);
+      ctx.moveTo(xFirst, yy);
+      ctx.lineTo(xLast, yy);
       ctx.stroke();
     }
-    ctx.strokeStyle = rgba(p.ink, p.isLight ? 0.13 : 0.12);
-    ctx.beginPath();
-    ctx.moveTo(xFirst, Math.round(plotBottom) + 0.5);
-    ctx.lineTo(xLast, Math.round(plotBottom) + 0.5);
-    ctx.stroke();
 
-    // hour axis labels (00, 06, 12, 18)
     ctx.font = '600 12px Figtree, system-ui, sans-serif';
     ctx.fillStyle = p.muted;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtTokens(maxVal), xFirst - 6, yMax);
+    ctx.fillText(fmtTokens(maxVal / 2), xFirst - 6, yMid);
+    ctx.fillText('0', xFirst - 6, plotBottom);
+
+    // hour axis labels (00, 06, 12, 18)
     ctx.textBaseline = 'middle';
     for (const idx of [0, 6, 12, 18]) {
       const x = hourX(idx, geo);
@@ -714,7 +718,10 @@ export function createCauce(canvas, { calloutEl, onTick } = {}) {
   }
 
   function hideCallout() {
-    if (calloutEl) calloutEl.classList.remove('is-visible');
+    if (calloutEl) {
+      calloutEl.classList.remove('is-visible');
+      calloutEl.innerHTML = '';
+    }
   }
 
   function updateAria() {
@@ -1102,9 +1109,9 @@ export function createTideClock(canvas, { elements = {}, onTick, getWeekStats } 
       const ratio = data.avg > 0 ? v / data.avg : 0;
       if (els.label) els.label.textContent = 'Hora seleccionada';
       if (els.time) els.time.textContent = timeLabel;
-      if (els.sub) els.sub.textContent = `${fmtPct(share)} · ${fmtTokens(v)} tok`;
+      if (els.sub) els.sub.textContent = v <= 0 ? 'Sin consumo' : `${fmtPct(share)} · ${fmtTokens(v)} tok`;
       if (els.delta) {
-        if (v <= 0) els.delta.textContent = 'Sin consumo';
+        if (v <= 0) els.delta.textContent = '0 tokens';
         else if (ratio >= 1.5) els.delta.textContent = `×${fmtDec(ratio, 1)} la media`;
         else if (ratio > 0) els.delta.textContent = `×${fmtDec(ratio, 2)} la media`;
         else els.delta.textContent = 'Sin media';
