@@ -8,6 +8,10 @@ App **agnóstica** de Cauce para **Expo Go** (Expo SDK 58, React Native 0.88, Ex
 - **Fuentes**: Figtree autoalojada (400–900) vía `expo-font`.
 - **Sin código nativo propio**: todo lo que usa la app está incluido en Expo Go SDK 58; no hace falta development build.
 
+## Publicación actual
+
+Consulta [`PUBLISHED.md`](./PUBLISHED.md): enlace `exp://3olzeew-anonymous-8089.exp.direct`, QR en [`../docs/expo-go-qr.png`](../docs/expo-go-qr.png) y evidencia de manifests/bundles iOS y Android. Es un túnel temporal mientras Metro siga encendido; si caduca, ejecuta `npm run tunnel` y vuelve a escanear el QR nuevo.
+
 ## Abrir en Expo Go
 
 1. Instala **Expo Go** en el iPhone o Android (App Store / Google Play).

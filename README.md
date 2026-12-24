@@ -170,6 +170,7 @@ npm run tunnel        # expo start --tunnel ngrok (túnel temporal sin cuenta Ex
 ```
 
 - En la misma Wi‑Fi también sirve `npm run start` (LAN). Para un enlace permanente hace falta una cuenta gratuita de Expo y publicar con **EAS Update** (`npx expo login`, `eas init`, `eas update`), o compilar con **EAS Build** para tiendas.
+- **Publicación actual (túnel temporal):** `exp://3olzeew-anonymous-8089.exp.direct` · [QR](docs/expo-go-qr.png) · detalles y evidencia en [expo/PUBLISHED.md](expo/PUBLISHED.md).
 - **Datos reales:** arranca el bridge (`cd bridge && npm start`) y en la app pulsa **Conectar mi OpenCode** con `http://<IP-LAN>:8787` y el token si usas `CAUCE_TOKEN`.
 - **Vidrio:** en iOS 26+ usa Liquid Glass nativo con `expo-glass-effect`; en Android y versiones anteriores usa blur + relleno translúcido + brillo especular. Los gráficos son SVG + Reanimated 4, y Reduce Motion del sistema los deja estáticos.
 
@@ -194,7 +195,7 @@ npm run tunnel        # expo start --tunnel ngrok (túnel temporal sin cuenta Ex
 | Build iOS | `xcodebuild` / Simulador / dispositivo | **No ejecutado**: el entorno de construcción es Linux sin Xcode. No se afirma que la app compile; requiere abrirla en Xcode 26 |
 | Expo Go · TypeScript y dependencias | `cd expo && npx tsc --noEmit` y `npx expo-doctor` | **0 errores** de TypeScript; **20/20** comprobaciones de Expo Doctor (SDK 58) |
 | Expo Go · QA funcional (React Native Web) | Playwright a 390×844 sobre `expo export --platform web`: demo, conexión, búsqueda/filtros, detalle/pulso, cronología, reloj de marea, mapa de calor, rangos, objetivo, tema claro, intro y reduced motion; y modo live contra el bridge real | **25/25** en demo + **9/9** en vivo; sin errores de consola ni overflow horizontal |
-| Expo Go · publicación | `expo start --tunnel ngrok` y bundles nativos iOS/Android solicitados a Metro | Túnel activo y bundles servidos con HTTP 200 (ver informe de publicación); **no se probó en un iPhone/Android físico** desde este entorno |
+| Expo Go · publicación | `expo start --tunnel ngrok --port 8089` y manifests/bundles nativos iOS y Android solicitados a Metro | Túnel activo: `exp://3olzeew-anonymous-8089.exp.direct`; manifests HTTP 200 (`exposdk:58.0.0`); bundles iOS (11,8 MB, 2.044 módulos) y Android (11,8 MB, 2.042 módulos) HTTP 200. Ver [expo/PUBLISHED.md](expo/PUBLISHED.md) y [QR](docs/expo-go-qr.png). **No se probó en un iPhone/Android físico** desde este entorno; túnel temporal |
 
 Notas de honestidad:
 
