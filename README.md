@@ -2,9 +2,10 @@
   <img src="assets/icon.svg" width="112" height="112" alt="Icono de Cauce">
   <h1>Cauce</h1>
   <p><strong>Mira correr tu OpenCode.</strong><br>
-  Un observatorio de marea para tu consumo de OpenCode, hecho para iOS 26 con Liquid Glass de verdad.</p>
+  Un observatorio de marea para tu consumo de OpenCode: app nativa para iOS 26 con Liquid Glass de verdad y versión agnóstica para <strong>Expo Go</strong> (iOS + Android).</p>
   <p>
     <a href="https://arroyo4646-ux.github.io/cauce/"><strong>Abrir la vista previa interactiva ↗</strong></a>
+    &nbsp;·&nbsp; <a href="expo/README.md">Expo Go</a>
     &nbsp;·&nbsp; <a href="docs/API.md">API</a>
     &nbsp;·&nbsp; <a href="DESIGN.md">Diseño</a>
     &nbsp;·&nbsp; <a href="docs/ORCHESTRATION.md">Cómo se construyó</a>
@@ -13,7 +14,7 @@
 
 ![Cauce: vista previa de diseño en escritorio](docs/screenshots/stage-desktop.png)
 
-> **Qué es este repositorio.** Una app nativa **SwiftUI + Liquid Glass para iOS 26** (`ios/`), un **bridge local sin dependencias** que lee la base de datos de OpenCode V2 en modo solo lectura (`bridge/`), y una **vista previa web interactiva** (`web/`) que replica el diseño pantalla por pantalla para revisarlo desde cualquier navegador. Las capturas de este README son capturas reales de esa vista previa web; la app nativa necesita Xcode 26 para compilarse (ver [Verificación](#verificación)).
+> **Qué es este repositorio.** Una app nativa **SwiftUI + Liquid Glass para iOS 26** (`ios/`), una versión **agnóstica para Expo Go (iOS + Android)** (`expo/`), un **bridge local sin dependencias** que lee la base de datos de OpenCode V2 en modo solo lectura (`bridge/`), y una **vista previa web interactiva** (`web/`) que replica el diseño pantalla por pantalla. Las capturas de `docs/screenshots/` son de la réplica web y de la versión Expo en React Native Web; la app nativa necesita Xcode para compilarse y la de Expo Go se abre escaneando un QR (ver [Verificación](#verificación)).
 
 ## Por qué Cauce
 
@@ -36,6 +37,18 @@ Capturas de la réplica web de diseño (390 × 844 pt lógicos, renderizada a 3�
 | Sesiones | Ajustes | Ahora · Amanecer | Análisis · Amanecer |
 |---|---|---|---|
 | ![Sesiones](docs/screenshots/02-sesiones.png) | ![Ajustes](docs/screenshots/05-ajustes.png) | ![Ahora en modo claro](docs/screenshots/07-ahora-amanecer.png) | ![Análisis en modo claro](docs/screenshots/08-analisis-amanecer.png) |
+
+### Versión Expo Go (React Native Web)
+
+Capturas de la app Expo (`expo/`, SDK 58) renderizada con React Native Web a 390 × 844. En iOS 26+ y Android usa la misma paleta, tipografía Figtree, gráficos SVG y animaciones Reanimated; en dispositivo, iOS 26+ cambia el vidrio CSS por Liquid Glass nativo (`expo-glass-effect`).
+
+| Inicio | Ahora | Sesiones | Sesión |
+|---|---|---|---|
+| ![Inicio Expo](docs/screenshots/expo-01-onboarding.png) | ![Ahora Expo](docs/screenshots/expo-02-ahora.png) | ![Sesiones Expo](docs/screenshots/expo-03-sesiones.png) | ![Sesión Expo](docs/screenshots/expo-04-sesion.png) |
+
+| Análisis | Ajustes | Ahora · Amanecer |
+|---|---|---|
+| ![Análisis Expo](docs/screenshots/expo-05-analisis.png) | ![Ajustes Expo](docs/screenshots/expo-06-ajustes.png) | ![Ahora Amanecer Expo](docs/screenshots/expo-07-ahora-amanecer.png) |
 
 ## Lo que mide
 
@@ -85,7 +98,8 @@ El sistema completo vive en [DESIGN.md](DESIGN.md) y en [PRODUCT.md](PRODUCT.md)
 - **`bridge/`**: servidor HTTP ESM sin dependencias. Expone `/api/health`, `/api/snapshot`, `/api/sessions/:id`, sirve `web/` en `/` y admite `CAUCE_TOKEN` como bearer opcional. Calcula las métricas con zonas horarias IANA (`Intl`), incluidas fronteras de día con DST.
 - **`ios/`**: proyecto Xcode 26 (`ios/Cauce.xcodeproj`) con grupo sincronizado; el código Swift se organiza en `App`, `Core` (modelos, API, store, demo, formato), `DesignSystem` (tema dinámico, `OceanBackdrop`, `FlowRibbon`, componentes de cristal) y `Features` (Onboarding, Ahora, Sesiones, Análisis, Ajustes).
 - **`web/`**: escenario de diseño y réplica interactiva de la app. Sin build ni dependencias en tiempo de ejecución; Figtree autoalojada (OFL).
-- **`fixtures/`**: cuatro snapshots demo (hoy, 7 días, 30 días, todo) y el detalle de cada sesión, generados de forma determinista y sincronizados a `web/data/` e `ios/Cauce/Resources/Demo/`.
+- **`expo/`**: versión agnóstica para **Expo Go** (Expo SDK 58, React Native 0.88, Expo Router, TypeScript). Misma API del bridge, mismos fixtures demo, vidrio adaptado (Liquid Glass nativo con `expo-glass-effect` en iOS 26+; blur + relleno translúcido en Android), gráficos SVG y Reanimated. Ver [expo/README.md](expo/README.md).
+- **`fixtures/`**: cuatro snapshots demo (hoy, 7 días, 30 días, todo) y el detalle de cada sesión, generados de forma determinista y sincronizados a `web/data/`, `ios/Cauce/Resources/Demo/` y `expo/assets/demo/`.
 
 ## Inicio rápido
 
@@ -144,6 +158,21 @@ python3 -m http.server 8787 --directory web
 
 En GitHub Pages: <https://arroyo4646-ux.github.io/cauce/>.
 
+### App Expo Go (iOS + Android, sin Mac)
+
+La carpeta [`expo/`](expo/README.md) contiene la versión agnóstica para **Expo Go** (SDK 58): no requiere Mac ni Xcode, solo Node y el móvil con Expo Go instalado desde App Store o Google Play.
+
+```bash
+cd expo
+npm install
+npm run tunnel        # expo start --tunnel ngrok (túnel temporal sin cuenta Expo)
+# escanea el QR con la cámara del iPhone o desde Expo Go → Scan QR code
+```
+
+- En la misma Wi‑Fi también sirve `npm run start` (LAN). Para un enlace permanente hace falta una cuenta gratuita de Expo y publicar con **EAS Update** (`npx expo login`, `eas init`, `eas update`), o compilar con **EAS Build** para tiendas.
+- **Datos reales:** arranca el bridge (`cd bridge && npm start`) y en la app pulsa **Conectar mi OpenCode** con `http://<IP-LAN>:8787` y el token si usas `CAUCE_TOKEN`.
+- **Vidrio:** en iOS 26+ usa Liquid Glass nativo con `expo-glass-effect`; en Android y versiones anteriores usa blur + relleno translúcido + brillo especular. Los gráficos son SVG + Reanimated 4, y Reduce Motion del sistema los deja estáticos.
+
 ## Privacidad
 
 - El bridge abre `opencode.db` en modo **solo lectura** y nunca escribe en ella.
@@ -163,10 +192,14 @@ En GitHub Pages: <https://arroyo4646-ux.github.io/cauce/>.
 | iOS estático | tree-sitter-swift sobre 45 archivos; `python3 tools/validate-pbxproj.py`; revisión independiente (Spoke 8) | 0 errores de sintaxis; pbxproj, esquema e Info.plist consistentes; 0 bloqueantes P0; P1 de lógica corregidos y verificados en el addendum de [docs/reviews/ios-review.md](docs/reviews/ios-review.md) → `publicable con reservas` |
 | Revisión de diseño | Crítica independiente con rúbrica Impeccable (Spoke 7): 33/40; `fix` inicial → correcciones → `ship` | [docs/reviews/design-critique.md](docs/reviews/design-critique.md) (informe + addendum) |
 | Build iOS | `xcodebuild` / Simulador / dispositivo | **No ejecutado**: el entorno de construcción es Linux sin Xcode. No se afirma que la app compile; requiere abrirla en Xcode 26 |
+| Expo Go · TypeScript y dependencias | `cd expo && npx tsc --noEmit` y `npx expo-doctor` | **0 errores** de TypeScript; **20/20** comprobaciones de Expo Doctor (SDK 58) |
+| Expo Go · QA funcional (React Native Web) | Playwright a 390×844 sobre `expo export --platform web`: demo, conexión, búsqueda/filtros, detalle/pulso, cronología, reloj de marea, mapa de calor, rangos, objetivo, tema claro, intro y reduced motion; y modo live contra el bridge real | **25/25** en demo + **9/9** en vivo; sin errores de consola ni overflow horizontal |
+| Expo Go · publicación | `expo start --tunnel ngrok` y bundles nativos iOS/Android solicitados a Metro | Túnel activo y bundles servidos con HTTP 200 (ver informe de publicación); **no se probó en un iPhone/Android físico** desde este entorno |
 
 Notas de honestidad:
 
-- Las 10 capturas de `docs/screenshots/` son capturas reales de la **réplica web** (390×844 lógicos a 3× y escenario 1440×1000), no del Simulador de iOS.
+- Las capturas `docs/screenshots/expo-*.png` son de la app Expo renderizada con **React Native Web**, no de un dispositivo físico; las `01–08` y `stage-*` son de la réplica web `web/`. Ninguna es del Simulador de iOS.
+- La versión Expo Go se validó con TypeScript, Expo Doctor, export web, QA Playwright y compilación de bundles iOS/Android en Metro; la ruta nativa Liquid Glass (`expo-glass-effect`), la háptica y el render exacto en dispositivo solo pueden confirmarse abriéndola en Expo Go.
 - El informe `ios-review.md` conserva el veredicto inicial (`bloqueado` por 2 P1) y termina con un addendum del hub que verifica su corrección; los P2/P3 restantes están listados allí y en [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md).
 - El primer `xcodebuild` en Xcode 26 puede requerir ajustes menores de API de iOS 26 (Liquid Glass, `@Observable`) que no se pueden detectar sin el SDK de Apple.
 
@@ -180,6 +213,11 @@ Notas de honestidad:
 │   ├── scripts/             build-demo.mjs
 │   └── test/                pruebas con node:test
 ├── docs/                    API, orquestación, revisiones y capturas
+├── expo/                    app agnóstica para Expo Go (SDK 58, iOS + Android)
+│   ├── app/                 Expo Router: _layout, index, session/[id]
+│   ├── src/                 store, datos, tema, componentes y features
+│   ├── assets/              icono, fuentes Figtree y fixtures demo
+│   └── README.md            abrir, publicar y conectar el bridge
 ├── fixtures/                snapshots demo y detalles de sesión
 ├── ios/                     app SwiftUI iOS 26 (Xcode 26)
 │   ├── Cauce.xcodeproj/
@@ -193,7 +231,7 @@ Notas de honestidad:
 
 ## Cómo se construyó
 
-El proyecto se construyó de forma completamente desatendida con una arquitectura **hub-and-spoke**: una sesión central (hub) definió el contrato de datos, el mundo visual y la propiedad de archivos; varios agentes especializados (spokes) ejecutaron en paralelo con **DeepSeek V4.1 Flash** (`opencode-go/deepseek-v4.1-flash`): bridge y datos demo, fundamentos iOS, pantallas iOS (Ahora, Sesiones, Análisis), vista previa web y revisión de diseño. El detalle, las reglas de coordinación y las herramientas de Impeccable usadas están en [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md).
+El proyecto se construyó de forma completamente desatendida con una arquitectura **hub-and-spoke**: una sesión central (hub) definió el contrato de datos, el mundo visual y la propiedad de archivos; varios agentes especializados (spokes) ejecutaron en paralelo con **DeepSeek V4.1 Flash** (`opencode-go/deepseek-v4.1-flash`): bridge y datos demo, fundamentos iOS, pantallas iOS (Ahora, Sesiones, Análisis), vista previa web, revisión de diseño y revisión estática iOS. Después, el hub añadió una segunda ronda de spokes para la app **Expo Go agnóstica**: fundamentos y onboarding/Ajustes en el hub, pantallas Ahora, Sesiones+detalle y Análisis en tres spokes paralelos, QA con Playwright y publicación por túnel Expo. El detalle, las reglas de coordinación y las herramientas de Impeccable usadas están en [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md).
 
 ## Créditos y licencia
 

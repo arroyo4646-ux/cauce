@@ -59,8 +59,36 @@ Cauce se construyó en una sesión desatendida usando una topología **hub-and-s
 - `web/` se construyó con las reglas de `craft-floor.md`, `operate.md` e `ios.md`; el detector se ejecutó sobre la página renderizada en 1440×1000 y 390×844 y sobre el código fuente. Los hallazgos y su resolución están en `docs/reviews/`.
 - La app iOS sigue `reference/ios.md`: navegación nativa, safe areas, Dynamic Type, SF Symbols, Reduce Motion, materiales del sistema (Liquid Glass) en lugar de vidrio dibujado a mano.
 
+## Ronda Expo Go (app agnóstica iOS + Android)
+
+Segunda pasada hub-and-spoke, también con **DeepSeek V4.1 Flash**, para responder al objetivo de abrir Cauce en un móvil sin Mac usando **Expo Go** (SDK 58, React Native 0.88, Expo Router 58, TypeScript estricto).
+
+| Spoke | Responsabilidad | Archivos / resultado |
+|---|---|---|
+| **Hub E0** | Scaffold Expo SDK 58, dependencias compatibles con Expo Go, fuentes Figtree (400–900) y fixtures copiados, tipos, formato es-ES, API del bridge, store/context con polling y SecureStore, tema Marea/Amanecer, `OceanBackground`, `GlassPanel` (Liquid Glass nativo iOS 26+ / blur+fills en Android), controles, `GlassTabBar`, `MainShell`, onboarding + hoja de conexión, Ajustes, rutas y README | `expo/app/**`, `expo/src/{types,format,theme,useTheme,haptics}.ts`, `src/data/**`, `src/store/**`, `src/components/**`, `src/features/{onboarding,settings}/**`; `tsc` 0 errores; `expo-doctor` 20/20 |
+| **Spoke E1 · Ahora** | `HomeScreen`, El Cauce en SVG (5 capas, scrub con PanResponder, bead, accesibilidad ajustable), signos vitales, Ahora mismo, Corrientes, Últimas sesiones, esqueletos/error/offline | 4 archivos en `src/features/home/**` (~1.900 líneas); `tsc` 0; export web OK; Playwright: scrub 12:00→17:00, navegación y «Ver todas» |
+| **Spoke E2 · Sesiones + detalle** | Lista con cabecera fija, búsqueda plegada a acentos, filtros por alcance/modelo, grupos por día, estados vacío/offline, detalle con Composición, hechos, Pulso SVG interactivo, Herramientas y Cronología completa (sin tope) | 7 archivos en `src/features/sessions/**` (~2.150 líneas); `tsc` 0; export web OK; Playwright: 76 filas, filtros, búsqueda, detalle, scrub de pasos y cronología |
+| **Spoke E3 · Análisis** | Reloj de marea SVG interactivo, Lecturas, Mapa de calor 7×24, ledgers de Eficiencia y Actividad, Marea del mes con `computeMonthBudget`, Cartera de modelos, Herramientas, Proyectos | 6 archivos en `src/features/insights/**` (~2.400 líneas); `tsc` 0; export web OK; Playwright: reloj, mapa de calor, rangos, presupuesto 68,7 % / 556,6 M / −7,2 % y salto a Ajustes |
+
+### Correcciones del hub tras la QA de Expo
+
+- **Etiquetas cardinales del Reloj de marea** (00 / 06 / 12 / 18): añadidas al dial tras comprobar que faltaban en la primera captura; se reajustaron los radios de las guías (0,40 / 0,63 / 0,86) y de las agujas (0,46→0,84) para dejar aire a las etiquetas.
+- **Overflow horizontal de la capa de contornos** en web (detectado por el Spoke E1): `OceanBackground` ahora recorta con `overflow: hidden` (`scrollWidth` = 390 en 390).
+- **Hoja de conexión legible**: en el fallback sin blur (web) el texto de onboarding se transparentaba tras la hoja; se añadió `opaqueFallback` a `GlassPanel` para fondos de superposición.
+- **«hace 0 min»** en la sesión demo activa (45 s): `fmtRelative` devuelve «ahora» por debajo de 60 s.
+- **Chips de modelo duplicados en vivo** (variantes del mismo modelo): los chips de Sesiones se agrupan por nombre visible (`modelFilterKey`) y el filtro incluye todas las variantes del modelo.
+- **«Comprobar ahora»** se partía en dos líneas en Ajustes: etiqueta visible «Comprobar» + `accessibilityLabel` «Comprobar conexión ahora».
+
+### Verificación de la ronda Expo
+
+- `cd expo && npx tsc --noEmit`: 0 errores.
+- `npx expo-doctor`: 20/20 (se corrigieron `android.edgeToEdgeEnabled` y la clave raíz `splash` del esquema SDK 58).
+- `npx expo export --platform web`: correcto.
+- QA del hub con Playwright (390×844, React Native Web, build final): **25/25** en modo demo y **9/9** en modo live contra el bridge real en `127.0.0.1:8799`; sin errores de consola ni overflow. Cubre onboarding, hoja de conexión (URL inválida y cierre), demo, scrub de El Cauce, «Ver todas», búsqueda/filtros/estado vacío, detalle y vuelta, pulso, Análisis, reloj, cambio de rango, presupuesto, stepper de objetivo, tema Amanecer, intro y reduced motion.
+- Publicación Expo Go: `expo start --tunnel ngrok` (proveedor `ngrok` de `@expo/ngrok`, sin cuenta Expo) levanta un túnel `https://…exp.direct`; los manifests y bundles de iOS y Android se verifican con HTTP 200 (ver informe de publicación). **No hay iPhone ni Android físico en este entorno**: la app no se ha abierto en Expo Go desde aquí, por lo que el render nativo Liquid Glass, la háptica y el gesto táctil quedan pendientes de confirmación visual del usuario.
+
 ## Límites de la ejecución
 
-- El entorno de construcción es Linux sin Xcode ni Simulador. La app iOS se validó con análisis sintáctico (tree-sitter-swift), validación del `.pbxproj` y revisión estática, no con una compilación real. Las capturas de `docs/screenshots/` son de la réplica web, no del Simulador.
+- El entorno de construcción es Linux sin Xcode ni Simulador. La app iOS se validó con análisis sintáctico (tree-sitter-swift), validación del `.pbxproj` y revisión estática, no con una compilación real. Las capturas de `docs/screenshots/` son de la réplica web o de Expo en React Native Web, no del Simulador.
 - El bridge se probó contra la base de datos real de OpenCode V2.6.4 presente en la máquina y contra una base sintética en tests.
 - Los datos demo son sintéticos; cualquier parecido con el consumo real del usuario es solo de escala.

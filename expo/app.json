@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Cauce",
+    "slug": "cauce",
+    "scheme": "cauce",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#03161C",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.cauce.app"
+    },
+    "android": {
+      "package": "dev.cauce.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#03161C"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "name": "Cauce — Mira correr tu OpenCode",
+      "shortName": "Cauce",
+      "themeColor": "#03161C",
+      "backgroundColor": "#03161C"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#03161C"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
