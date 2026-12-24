@@ -7,8 +7,6 @@ import { AppText, ft } from './Controls';
 import { GlassPanel } from './Glass';
 import type { TabKey } from '../types';
 import type { IconName } from '../theme';
-import { hapticSelection } from '../haptics';
-import { useCauce } from '../store/CauceProvider';
 
 export const TAB_ITEMS: { key: TabKey; label: string; icon: IconName; activeIcon: IconName }[] = [
   { key: 'home', label: 'Ahora', icon: 'water-outline', activeIcon: 'water' },

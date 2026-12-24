@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -76,18 +76,21 @@ export function SessionDetailScreen({ id }: { id: string }) {
   const error = detailErrors[id];
   const existingDetail = details[id];
   const [loading, setLoading] = useState(!details[id]);
+  const [prevId, setPrevId] = useState(id);
+  if (prevId !== id) {
+    setPrevId(id);
+    setLoading(!existingDetail);
+  }
   const requestRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
     if (existingDetail) {
-      setLoading(false);
       return () => {
         cancelled = true;
       };
     }
     const seq = ++requestRef.current;
-    setLoading(true);
     void loadDetail(id).finally(() => {
       if (!cancelled && requestRef.current === seq) setLoading(false);
     });
@@ -116,24 +119,18 @@ export function SessionDetailScreen({ id }: { id: string }) {
   // Step selection is shared by the pulse chart and the chronology.
   const defaultIdx = useMemo(() => tallestStepIndex(steps), [steps]);
   const resetKey = detail ? `${detail.session.id}:${detail.generatedAt}:${steps.length}` : `none:${id}`;
-  const [selectedIdx, setSelectedIdx] = useState(defaultIdx);
-  const selectedRef = useRef(selectedIdx);
-
-  useLayoutEffect(() => {
-    selectedRef.current = defaultIdx;
-    setSelectedIdx(defaultIdx);
-  }, [defaultIdx, resetKey]);
+  const [selection, setSelection] = useState({ key: resetKey, idx: defaultIdx });
+  const selectedIdx = selection.key === resetKey ? selection.idx : defaultIdx;
 
   const selectStep = useCallback(
     (index: number) => {
       if (steps.length === 0) return;
       const next = clamp(Math.round(index), 0, steps.length - 1);
-      if (next === selectedRef.current) return;
-      selectedRef.current = next;
-      setSelectedIdx(next);
+      if (next === selectedIdx) return;
+      setSelection({ key: resetKey, idx: next });
       hapticSelection(hapticsEnabled);
     },
-    [steps.length, hapticsEnabled],
+    [steps.length, selectedIdx, resetKey, hapticsEnabled],
   );
 
   const tz = resolveDetailTimeZone(todaySnapshot?.range.timezone, sessionsSnapshot?.range.timezone);

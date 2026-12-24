@@ -34,11 +34,12 @@ export function fmtTokens(value: number, compact = true): string {
   const sign = value < 0 ? '−' : '';
   const abs = Math.abs(value);
   if (!compact) return `${sign}${fmtInt(abs)}`;
-  if (abs >= 1_000_000_000) {
+  // Promote before formatting when rounding would produce "1000 mil" / "1000,0 M" / "1000,0 B".
+  if (abs >= 999_950_000) {
     const scaled = abs / 1_000_000_000;
     return `${sign}${fmtDec(scaled, scaled >= 100 ? 1 : 2)} B`;
   }
-  if (abs >= 1_000_000) {
+  if (abs >= 999_500) {
     const scaled = abs / 1_000_000;
     return `${sign}${fmtDec(scaled, 1)} M`;
   }
@@ -202,15 +203,15 @@ export function fmtMonthYear(ms: number, tz: string): string {
 }
 
 export function fmtDayAndTime(ms: number, tz: string, now: number): string {
-  const a = dateKey(ms, tz);
-  const b = dateKey(now, tz);
-  if (a === b) return `Hoy · ${fmtTime(ms, tz)}`;
-  const prev = dateKey(now - 86_400_000, tz);
-  if (a === prev) return `Ayer · ${fmtTime(ms, tz)}`;
+  const p = partsInTz(ms, tz);
   const nowP = partsInTz(now, tz);
-  const diffDays = (Date.UTC(nowP.year, nowP.month - 1, nowP.day) - Date.UTC(partsInTz(ms, tz).year, partsInTz(ms, tz).month - 1, partsInTz(ms, tz).day)) / 86_400_000;
+  // Calendar-day difference in the target zone: safe across 23 h / 25 h DST days.
+  const dayNumber = (q: typeof p) => Math.round(Date.UTC(q.year, q.month - 1, q.day) / 86_400_000);
+  const diffDays = dayNumber(nowP) - dayNumber(p);
+  if (diffDays === 0) return `Hoy · ${fmtTime(ms, tz)}`;
+  if (diffDays === 1) return `Ayer · ${fmtTime(ms, tz)}`;
   if (diffDays >= 2 && diffDays < 7) {
-    return `${fmtWeekdayLong(ms, tz)} · ${fmtTime(ms, tz)}`;
+    return `${WEEKDAYS_LONG[p.weekday]} · ${fmtTime(ms, tz)}`;
   }
   return `${fmtShortDate(ms, tz)} · ${fmtTime(ms, tz)}`;
 }
@@ -285,7 +286,8 @@ export function computeMonthBudget(snapshotAll: Snapshot | null | undefined, goa
   if (!snapshotAll) return null;
   const tz = snapshotAll.range.timezone;
   const nowP = partsInTz(snapshotAll.generatedAt, tz);
-  const goal = Math.max(goalMillions, 1) * 1_000_000;
+  const safeGoalMillions = Number.isFinite(goalMillions) ? Math.max(goalMillions, 1) : 1;
+  const goal = safeGoalMillions * 1_000_000;
   let mtd = 0;
   for (const point of snapshotAll.series.points) {
     const p = partsInTz(point.t, tz);

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   PanResponder,
   StyleSheet,
@@ -60,35 +60,27 @@ export function TideClock({
   const [selectedHour, setSelectedHour] = useState<number | null>(null);
 
   const stats = useMemo(() => computeTide(hourly, summary), [hourly, summary]);
-  const statsRef = useRef(stats);
-  statsRef.current = stats;
 
-  const boxRef = useRef(box);
-  boxRef.current = box;
-  const selectedRef = useRef<number | null>(selectedHour);
-  selectedRef.current = selectedHour;
-  const hapticsRef = useRef(hapticsEnabled);
-  hapticsRef.current = hapticsEnabled;
-  const onSelectRef = useRef(onSelect);
-  onSelectRef.current = onSelect;
-
-  useEffect(() => {
-    selectedRef.current = null;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (prevResetKey !== resetKey) {
+    setPrevResetKey(resetKey);
     setSelectedHour(null);
-  }, [resetKey]);
+  }
 
-  const selectHour = useCallback((raw: number) => {
-    const next = ((Math.round(raw) % 24) + 24) % 24;
-    if (selectedRef.current === next) return;
-    selectedRef.current = next;
-    setSelectedHour(next);
-    hapticSelection(hapticsRef.current);
-    onSelectRef.current?.(next);
-  }, []);
+  const selectHour = useCallback(
+    (raw: number) => {
+      const next = ((Math.round(raw) % 24) + 24) % 24;
+      if (selectedHour === next) return;
+      setSelectedHour(next);
+      hapticSelection(hapticsEnabled);
+      onSelect?.(next);
+    },
+    [selectedHour, hapticsEnabled, onSelect],
+  );
 
   const handleTouch = useCallback(
     (lx: number, ly: number) => {
-      const size = boxRef.current;
+      const size = box;
       if (size <= 0) return;
       const dx = lx - size / 2;
       const dy = ly - size / 2;
@@ -100,24 +92,24 @@ export function TideClock({
       const idx = Math.round((normalized / TAU) * 24) % 24;
       selectHour(idx);
     },
-    [selectHour],
+    [box, selectHour],
   );
-  const handleTouchRef = useRef(handleTouch);
-  handleTouchRef.current = handleTouch;
 
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (evt) => {
-        handleTouchRef.current(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
-      },
-      onPanResponderMove: (evt) => {
-        handleTouchRef.current(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
-      },
-    }),
-  ).current;
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => true,
+        onPanResponderGrant: (evt) => {
+          handleTouch(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
+        },
+        onPanResponderMove: (evt) => {
+          handleTouch(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
+        },
+      }),
+    [handleTouch],
+  );
 
   const onDialLayout = useCallback((evt: LayoutChangeEvent) => {
     const next = Math.min(evt.nativeEvent.layout.width, VIEW);
@@ -168,7 +160,7 @@ export function TideClock({
         )} del flujo.`;
 
   const stepSelected = (delta: number) => {
-    const base = selectedRef.current ?? statsRef.current.peakHour ?? 0;
+    const base = selectedHour ?? stats.peakHour ?? 0;
     selectHour(base + delta);
   };
 

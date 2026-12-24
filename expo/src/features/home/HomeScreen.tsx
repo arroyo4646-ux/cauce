@@ -155,7 +155,7 @@ export function HomeScreen() {
   const offline = !isDemo && connectionStatus.kind === 'offline';
   const offlineStripText = `Sin conexión · últimos datos de ${fmtRelative(
     lastSyncAt ?? snapshot.generatedAt,
-    Date.now(),
+    new Date().getTime(),
     tz,
   )}`;
 

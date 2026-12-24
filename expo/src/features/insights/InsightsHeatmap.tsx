@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   PanResponder,
   View,
@@ -37,13 +37,6 @@ interface CellRef {
   hour: number;
 }
 
-interface GridGeometry {
-  gridW: number;
-  cellW: number;
-  cellH: number;
-  gridH: number;
-}
-
 export function InsightsHeatmap({
   snapshot,
   hapticsEnabled,
@@ -60,74 +53,64 @@ export function InsightsHeatmap({
 
   const rangeKey = snapshot.range.key;
 
+  const [prevRangeKey, setPrevRangeKey] = useState(rangeKey);
+  if (prevRangeKey !== rangeKey) {
+    setPrevRangeKey(rangeKey);
+    setSelected(null);
+  }
+
   const gridW = Math.max(0, width - LABEL_COL);
   const cellW = gridW > 0 ? (gridW - 23 * GAP) / 24 : 0;
   const cellH = cellW;
   const gridH = cellW > 0 ? 7 * cellH + 6 * GAP : 0;
 
-  const geometry: GridGeometry = { gridW, cellW, cellH, gridH };
-  const geometryRef = useRef<GridGeometry>(geometry);
-  geometryRef.current = geometry;
-
-  const selectedRef = useRef<CellRef | null>(selected);
-  selectedRef.current = selected;
-  const peakRef = useRef(peak);
-  peakRef.current = peak;
-  const hapticsRef = useRef(hapticsEnabled);
-  hapticsRef.current = hapticsEnabled;
-
-  useEffect(() => {
-    selectedRef.current = null;
-    setSelected(null);
-  }, [rangeKey]);
-
-  const chooseCell = useCallback((row: number, col: number) => {
-    const weekday = clamp(Math.trunc(row), 0, 6);
-    const hour = clamp(Math.trunc(col), 0, 23);
-    const peakNow = peakRef.current;
-    const prev = selectedRef.current ?? {
-      weekday: peakNow.weekday,
-      hour: peakNow.hour,
-    };
-    if (prev.weekday === weekday && prev.hour === hour) return;
-    const next =
-      weekday === peakNow.weekday && hour === peakNow.hour
-        ? null
-        : { weekday, hour };
-    selectedRef.current = next;
-    setSelected(next);
-    hapticSelection(hapticsRef.current);
-  }, []);
+  const chooseCell = useCallback(
+    (row: number, col: number) => {
+      const weekday = clamp(Math.trunc(row), 0, 6);
+      const hour = clamp(Math.trunc(col), 0, 23);
+      const prev = selected ?? {
+        weekday: peak.weekday,
+        hour: peak.hour,
+      };
+      if (prev.weekday === weekday && prev.hour === hour) return;
+      const next =
+        weekday === peak.weekday && hour === peak.hour
+          ? null
+          : { weekday, hour };
+      setSelected(next);
+      hapticSelection(hapticsEnabled);
+    },
+    [selected, peak, hapticsEnabled],
+  );
 
   const handleTouch = useCallback(
     (lx: number, ly: number) => {
-      const g = geometryRef.current;
-      if (g.gridW <= 0 || g.cellW <= 0 || g.gridH <= 0) return;
+      if (gridW <= 0 || cellW <= 0 || gridH <= 0) return;
       if (!Number.isFinite(lx) || !Number.isFinite(ly)) return;
       if (lx < 0 || ly < HOUR_ROW_H) return;
-      if (lx > g.gridW + 0.5 || ly > HOUR_ROW_H + g.gridH + 0.5) return;
-      const col = clamp(Math.floor(lx / (g.cellW + GAP)), 0, 23);
-      const row = clamp(Math.floor((ly - HOUR_ROW_H) / (g.cellH + GAP)), 0, 6);
+      if (lx > gridW + 0.5 || ly > HOUR_ROW_H + gridH + 0.5) return;
+      const col = clamp(Math.floor(lx / (cellW + GAP)), 0, 23);
+      const row = clamp(Math.floor((ly - HOUR_ROW_H) / (cellH + GAP)), 0, 6);
       chooseCell(row, col);
     },
-    [chooseCell],
+    [gridW, cellW, cellH, gridH, chooseCell],
   );
-  const handleTouchRef = useRef(handleTouch);
-  handleTouchRef.current = handleTouch;
 
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (evt) => {
-        handleTouchRef.current(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
-      },
-      onPanResponderMove: (evt) => {
-        handleTouchRef.current(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
-      },
-    }),
-  ).current;
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => true,
+        onPanResponderGrant: (evt) => {
+          handleTouch(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
+        },
+        onPanResponderMove: (evt) => {
+          handleTouch(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
+        },
+      }),
+    [handleTouch],
+  );
 
   const onOuterLayout = useCallback((evt: LayoutChangeEvent) => {
     const next = evt.nativeEvent.layout.width;
@@ -155,10 +138,9 @@ export function InsightsHeatmap({
   )} h con ${fmtTokens(peak.totalTokens)} tokens.`;
 
   const moveHour = (delta: number) => {
-    const peakNow = peakRef.current;
-    const cur = selectedRef.current ?? {
-      weekday: peakNow.weekday,
-      hour: peakNow.hour,
+    const cur = selected ?? {
+      weekday: peak.weekday,
+      hour: peak.hour,
     };
     const nextHour = ((cur.hour + delta) % 24 + 24) % 24;
     chooseCell(cur.weekday, nextHour);

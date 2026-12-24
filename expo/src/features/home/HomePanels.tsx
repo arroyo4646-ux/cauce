@@ -613,7 +613,7 @@ export function HomeFooter({
   const demoData = isDemo || snapshot.source.kind === 'demo';
   const text = demoData
     ? `Actualizado ${fmtRelative(snapshot.generatedAt, snapshot.generatedAt + 120_000, tz)} · datos de ejemplo`
-    : `Actualizado ${fmtRelative(lastSyncAt ?? snapshot.generatedAt, Date.now(), tz)} · ${
+    : `Actualizado ${fmtRelative(lastSyncAt ?? snapshot.generatedAt, new Date().getTime(), tz)} · ${
         refreshSeconds > 0 ? `cada ${refreshSeconds} s` : 'manual'
       }`;
 

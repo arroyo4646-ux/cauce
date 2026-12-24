@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useCallback } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCauce } from '../store/CauceProvider';
 import { useTheme } from '../useTheme';
@@ -18,16 +19,18 @@ export function MainShell() {
   const insets = useSafeAreaInsets();
   const { selectedTab, setSelectedTab, hapticsEnabled } = useCauce();
 
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (selectedTab !== 'home') {
-        setSelectedTab('home');
-        return true;
-      }
-      return false;
-    });
-    return () => sub.remove();
-  }, [selectedTab, setSelectedTab]);
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (selectedTab !== 'home') {
+          setSelectedTab('home');
+          return true;
+        }
+        return false;
+      });
+      return () => sub.remove();
+    }, [selectedTab, setSelectedTab]),
+  );
 
   return (
     <View style={[styles.root, { backgroundColor: theme.bgTop }]}>

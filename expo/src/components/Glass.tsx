@@ -82,7 +82,10 @@ export function GlassPanel({
     );
   }
 
-  const useBlur = blur && Platform.OS !== 'web';
+  // expo-blur on Android requires a BlurTargetView behind each BlurView; without one it
+  // falls back to no blur. Android uses the translucent fill + sheen instead; iOS uses
+  // native blur before iOS 26 and real Liquid Glass on iOS 26+.
+  const useBlur = blur && Platform.OS === 'ios';
   return (
     <View
       style={[
@@ -107,7 +110,6 @@ export function GlassPanel({
             pointerEvents="none"
             tint={theme.isDark ? 'dark' : 'light'}
             intensity={theme.isDark ? 34 : 46}
-            blurMethod="dimezisBlurViewSdk31Plus"
             style={StyleSheet.absoluteFill}
           />
         ) : null}

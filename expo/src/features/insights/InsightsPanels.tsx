@@ -830,7 +830,7 @@ export function InsightsFooter({
     ? 'Actualizado hace 2 min · datos de ejemplo'
     : `Actualizado ${fmtRelative(
         lastSyncAt ?? snapshot.generatedAt,
-        Date.now(),
+        new Date().getTime(),
         tz,
       )} · ${refreshSeconds > 0 ? `cada ${refreshSeconds} s` : 'manual'}`;
   return (

@@ -5,7 +5,7 @@
   Un observatorio de marea para tu consumo de OpenCode: app nativa para iOS 26 con Liquid Glass de verdad y versión agnóstica para <strong>Expo Go</strong> (iOS + Android).</p>
   <p>
     <a href="https://arroyo4646-ux.github.io/cauce/"><strong>Abrir la vista previa interactiva ↗</strong></a>
-    &nbsp;·&nbsp; <a href="expo/README.md">Expo Go</a>
+    &nbsp;·&nbsp; <a href="expo/PUBLISHED.md">Expo Go</a>
     &nbsp;·&nbsp; <a href="docs/API.md">API</a>
     &nbsp;·&nbsp; <a href="DESIGN.md">Diseño</a>
     &nbsp;·&nbsp; <a href="docs/ORCHESTRATION.md">Cómo se construyó</a>
@@ -40,7 +40,7 @@ Capturas de la réplica web de diseño (390 × 844 pt lógicos, renderizada a 3�
 
 ### Versión Expo Go (React Native Web)
 
-Capturas de la app Expo (`expo/`, SDK 58) renderizada con React Native Web a 390 × 844. En iOS 26+ y Android usa la misma paleta, tipografía Figtree, gráficos SVG y animaciones Reanimated; en dispositivo, iOS 26+ cambia el vidrio CSS por Liquid Glass nativo (`expo-glass-effect`).
+Capturas de la app Expo (`expo/`, SDK 58) renderizada con React Native Web a 390 × 844. En iOS 26+ usa Liquid Glass nativo (`expo-glass-effect`), en iOS anterior blur nativo y en Android relleno translúcido + brillo especular; misma paleta, tipografía Figtree, gráficos SVG y animaciones Reanimated.
 
 | Inicio | Ahora | Sesiones | Sesión |
 |---|---|---|---|
@@ -98,7 +98,7 @@ El sistema completo vive en [DESIGN.md](DESIGN.md) y en [PRODUCT.md](PRODUCT.md)
 - **`bridge/`**: servidor HTTP ESM sin dependencias. Expone `/api/health`, `/api/snapshot`, `/api/sessions/:id`, sirve `web/` en `/` y admite `CAUCE_TOKEN` como bearer opcional. Calcula las métricas con zonas horarias IANA (`Intl`), incluidas fronteras de día con DST.
 - **`ios/`**: proyecto Xcode 26 (`ios/Cauce.xcodeproj`) con grupo sincronizado; el código Swift se organiza en `App`, `Core` (modelos, API, store, demo, formato), `DesignSystem` (tema dinámico, `OceanBackdrop`, `FlowRibbon`, componentes de cristal) y `Features` (Onboarding, Ahora, Sesiones, Análisis, Ajustes).
 - **`web/`**: escenario de diseño y réplica interactiva de la app. Sin build ni dependencias en tiempo de ejecución; Figtree autoalojada (OFL).
-- **`expo/`**: versión agnóstica para **Expo Go** (Expo SDK 58, React Native 0.88, Expo Router, TypeScript). Misma API del bridge, mismos fixtures demo, vidrio adaptado (Liquid Glass nativo con `expo-glass-effect` en iOS 26+; blur + relleno translúcido en Android), gráficos SVG y Reanimated. Ver [expo/README.md](expo/README.md).
+- **`expo/`**: versión agnóstica para **Expo Go** (Expo SDK 58, React Native 0.88, Expo Router, TypeScript). Misma API del bridge, mismos fixtures demo, vidrio adaptado (Liquid Glass nativo con `expo-glass-effect` en iOS 26+; blur nativo en iOS anterior; relleno translúcido + brillo especular en Android), gráficos SVG y Reanimated. Se publica **solo con EAS Update en la rama/canal `expo-go`** bajo `@arroyo46s-team/cauce`. Ver [expo/README.md](expo/README.md) y [expo/PUBLISHED.md](expo/PUBLISHED.md).
 - **`fixtures/`**: cuatro snapshots demo (hoy, 7 días, 30 días, todo) y el detalle de cada sesión, generados de forma determinista y sincronizados a `web/data/`, `ios/Cauce/Resources/Demo/` y `expo/assets/demo/`.
 
 ## Inicio rápido
@@ -160,19 +160,27 @@ En GitHub Pages: <https://arroyo4646-ux.github.io/cauce/>.
 
 ### App Expo Go (iOS + Android, sin Mac)
 
-La carpeta [`expo/`](expo/README.md) contiene la versión agnóstica para **Expo Go** (SDK 58): no requiere Mac ni Xcode, solo Node y el móvil con Expo Go instalado desde App Store o Google Play.
+La carpeta [`expo/`](expo/README.md) contiene la versión agnóstica para **Expo Go** (SDK 58): no requiere Mac ni Xcode, solo el móvil con Expo Go instalado desde App Store o Google Play. Siguiendo la norma de los otros repos Expo de la cuenta (`moodfood`, `appukis`), **la app se publica solo con EAS Update en la rama/canal `expo-go`**, no en GitHub Pages (Pages es únicamente la prueba de diseño `web/`).
+
+- **Enlace permanente para Expo Go:** `exp://u.expo.dev/faa91577-9e94-4635-a62d-fafd197875e4?runtime-version=exposdk%3A58.0.0&channel-name=expo-go`
+- **QR:** [docs/expo-go-qr.png](docs/expo-go-qr.png) · **Dashboard:** <https://expo.dev/accounts/arroyo46s-team/projects/cauce>
+- **Detalles y evidencia:** [expo/PUBLISHED.md](expo/PUBLISHED.md).
+
+Para desarrollar en local:
 
 ```bash
 cd expo
 npm install
-npm run tunnel        # expo start --tunnel ngrok (túnel temporal sin cuenta Expo)
-# escanea el QR con la cámara del iPhone o desde Expo Go → Scan QR code
+npm run start          # LAN; o npm run tunnel (túnel temporal solo para desarrollo)
+npm test               # Jest (6 suites, 91 tests)
+npm run lint           # expo lint
+npm run typecheck      # tsc --noEmit
+npx expo-doctor        # 20/20
 ```
 
-- En la misma Wi‑Fi también sirve `npm run start` (LAN). Para un enlace permanente hace falta una cuenta gratuita de Expo y publicar con **EAS Update** (`npx expo login`, `eas init`, `eas update`), o compilar con **EAS Build** para tiendas.
-- **Publicación actual (túnel temporal):** `exp://3olzeew-anonymous-8089.exp.direct` · [QR](docs/expo-go-qr.png) · detalles y evidencia en [expo/PUBLISHED.md](expo/PUBLISHED.md).
-- **Datos reales:** arranca el bridge (`cd bridge && npm start`) y en la app pulsa **Conectar mi OpenCode** con `http://<IP-LAN>:8787` y el token si usas `CAUCE_TOKEN`.
-- **Vidrio:** en iOS 26+ usa Liquid Glass nativo con `expo-glass-effect`; en Android y versiones anteriores usa blur + relleno translúcido + brillo especular. Los gráficos son SVG + Reanimated 4, y Reduce Motion del sistema los deja estáticos.
+- **Datos reales:** arranca el bridge (`cd bridge && npm start`) y en la app pulsa **Conectar mi OpenCode** con `http://<IP-LAN>:8787` y el token si usas `CAUCE_TOKEN`. Sigue la norma de la cuenta: nada de puertos públicos; para acceso remoto, tailnet (`stack`) o LAN.
+- **Vidrio:** en iOS 26+ usa Liquid Glass nativo con `expo-glass-effect`; en iOS anterior, blur nativo; en Android, relleno translúcido + brillo especular (sin blur nativo). Los gráficos son SVG + Reanimated 4, y Reduce Motion del sistema los deja estáticos.
+- **Reproducir la publicación:** `eas update --branch expo-go --environment production --platform all --message "…"` (requiere sesión de Expo con acceso al team `arroyo46s-team`; nunca se guardan tokens en el repo).
 
 ## Privacidad
 

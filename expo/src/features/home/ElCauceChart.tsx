@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
   LayoutChangeEvent,
   PanResponder,
@@ -46,7 +46,6 @@ import {
   stackedAreaPath,
   valueY,
   type CauceLayerDef,
-  type CauceLayout,
   type Pt,
 } from './HomeSupport';
 
@@ -99,64 +98,41 @@ export function ElCauceChart({ snapshot, hapticsEnabled, reduceMotion }: ElCauce
   const { totals, maxTotal, total, peakIndex, peakValue, latestIndex, cacheShare } = stats;
 
   const [selected, setSelected] = useState<number | null>(null);
-  const selectedRef = useRef<number | null>(null);
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const clearHideTimer = useCallback(() => {
-    if (hideTimer.current !== null) {
-      clearTimeout(hideTimer.current);
-      hideTimer.current = null;
-    }
-  }, []);
-
-  const scheduleHide = useCallback(() => {
-    clearHideTimer();
-    hideTimer.current = setTimeout(() => {
-      hideTimer.current = null;
-      selectedRef.current = null;
-      setSelected(null);
-    }, CALLOUT_HIDE_MS);
-  }, [clearHideTimer]);
-
-  useEffect(() => () => clearHideTimer(), [clearHideTimer]);
-
-  // Reset the callout when the range/day changes; clamp a persisted selection otherwise.
-  useEffect(() => {
-    selectedRef.current = null;
+  const [prevDataKey, setPrevDataKey] = useState(dataKey);
+  if (prevDataKey !== dataKey) {
+    setPrevDataKey(dataKey);
     setSelected(null);
-    clearHideTimer();
-  }, [dataKey, clearHideTimer]);
+  }
 
+  // Auto-hide the callout a while after each new selection.
   useEffect(() => {
-    if (selectedRef.current !== null) {
-      const clamped = clamp(selectedRef.current, 0, Math.max(0, n - 1));
-      selectedRef.current = clamped;
-      setSelected(clamped);
-    }
-  }, [n]);
+    if (selected === null) return;
+    const timer = setTimeout(() => setSelected(null), CALLOUT_HIDE_MS);
+    return () => clearTimeout(timer);
+  }, [selected]);
 
-  const selectRef = useRef<(index: number, withHaptic?: boolean) => void>(() => {});
-  selectRef.current = (index: number, withHaptic = true) => {
-    if (n <= 0) return;
-    const next = clamp(Math.round(index), 0, n - 1);
-    if (next !== selectedRef.current) {
-      selectedRef.current = next;
-      setSelected(next);
-      if (withHaptic) hapticSelection(hapticsEnabled);
-    }
-    scheduleHide();
-  };
+  const selectedIndex = selected === null ? null : clamp(selected, 0, Math.max(0, n - 1));
+
+  const select = useCallback(
+    (index: number, withHaptic = true) => {
+      if (n <= 0) return;
+      const next = clamp(Math.round(index), 0, n - 1);
+      if (next !== selectedIndex) {
+        setSelected(next);
+        if (withHaptic) hapticSelection(hapticsEnabled);
+      }
+    },
+    [n, selectedIndex, hapticsEnabled],
+  );
 
   const scrubAtX = useCallback(
     (locationX: number) => {
       if (n <= 0) return;
       const next = indexFromLocationX(locationX, layout);
-      selectRef.current(next, true);
+      select(next, true);
     },
-    [layout, n],
+    [layout, n, select],
   );
-  const scrubRef = useRef(scrubAtX);
-  scrubRef.current = scrubAtX;
 
   const panResponder = useMemo(
     () =>
@@ -166,15 +142,15 @@ export function ElCauceChart({ snapshot, hapticsEnabled, reduceMotion }: ElCauce
         onPanResponderTerminationRequest: () => true,
         onShouldBlockNativeResponder: () => false,
         onPanResponderGrant: (evt) => {
-          scrubRef.current(evt.nativeEvent.locationX);
+          scrubAtX(evt.nativeEvent.locationX);
         },
         onPanResponderMove: (evt) => {
-          scrubRef.current(evt.nativeEvent.locationX);
+          scrubAtX(evt.nativeEvent.locationX);
         },
         onPanResponderRelease: () => {},
         onPanResponderTerminate: () => {},
       }),
-    [],
+    [scrubAtX],
   );
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
@@ -202,7 +178,6 @@ export function ElCauceChart({ snapshot, hapticsEnabled, reduceMotion }: ElCauce
     transform: [{ translateY: (1 - reveal.value) * 6 }, { scale: 0.985 + reveal.value * 0.015 }],
   }));
 
-  const selectedIndex = selected === null ? null : clamp(selected, 0, Math.max(0, n - 1));
   const sliderIndex = selectedIndex ?? (latestIndex >= 0 ? latestIndex : 0);
   const markerIndex = selectedIndex !== null ? selectedIndex : latestIndex;
   const hasMarker = markerIndex >= 0;
@@ -339,11 +314,11 @@ export function ElCauceChart({ snapshot, hapticsEnabled, reduceMotion }: ElCauce
       if (n <= 0) return;
       const action = event.nativeEvent.actionName;
       if (action !== 'increment' && action !== 'decrement') return;
-      const base = selectedRef.current ?? (latestIndex >= 0 ? latestIndex : 0);
+      const base = selectedIndex ?? (latestIndex >= 0 ? latestIndex : 0);
       const next = clamp(base + (action === 'increment' ? 1 : -1), 0, n - 1);
-      selectRef.current(next, true);
+      select(next, true);
     },
-    [latestIndex, n],
+    [latestIndex, n, selectedIndex, select],
   );
 
   // --- Labels ----------------------------------------------------------------------

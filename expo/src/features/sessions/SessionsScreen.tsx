@@ -276,7 +276,7 @@ export function SessionsScreen() {
               <View style={[styles.offlineStrip, { backgroundColor: theme.coralSoft }]}>
                 <View style={[styles.offlineDot, { backgroundColor: theme.coral }]} />
                 <AppText style={[ft('semibold', 12.5, 17), { color: theme.coral, flex: 1 }]}>
-                  {offlineStripText(newest ?? null, snapshot, Date.now())}
+                  {offlineStripText(newest ?? null, snapshot, new Date().getTime())}
                 </AppText>
               </View>
             ) : null}

@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { LayoutChangeEvent, PanResponder, View } from 'react-native';
 import Svg, { Circle, G, Line, Rect } from 'react-native-svg';
 import { fmtTokens } from '../../format';
@@ -24,11 +24,6 @@ export interface StepPulseChartProps {
   onSelect: (index: number) => void;
 }
 
-interface PanState {
-  width: number;
-  count: number;
-}
-
 /**
  * Per-step stacked bars (cache → cache write → input → reasoning → output)
  * drawn with react-native-svg. Dragging or tapping the plot scrubs the
@@ -44,30 +39,28 @@ export function StepPulseChart({ steps, selected, onSelect }: StepPulseChartProp
   const selectedSafe = count > 0 ? Math.min(Math.max(selected, 0), count - 1) : 0;
   const selectedStep = count > 0 ? steps[selectedSafe] : null;
 
-  // Latest values for the long-lived PanResponder callbacks.
-  const panStateRef = useRef<PanState>({ width: 0, count: 0 });
-  panStateRef.current = { width, count };
-  const onSelectRef = useRef(onSelect);
-  onSelectRef.current = onSelect;
+  const selectAtX = useCallback(
+    (x: number) => {
+      if (count <= 0 || width <= 0) return;
+      onSelect(pulseIndexAt(x, width, count));
+    },
+    [count, width, onSelect],
+  );
 
-  const selectAtX = (x: number) => {
-    const state = panStateRef.current;
-    if (state.count <= 0 || state.width <= 0) return;
-    onSelectRef.current(pulseIndexAt(x, state.width, state.count));
-  };
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => panStateRef.current.count > 0,
-      onMoveShouldSetPanResponder: () => panStateRef.current.count > 0,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (event) => selectAtX(event.nativeEvent.locationX),
-      onPanResponderMove: (event) => selectAtX(event.nativeEvent.locationX),
-      onPanResponderRelease: () => {
-        // Selection already follows the scrub; keep it on release.
-      },
-    }),
-  ).current;
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => count > 0,
+        onMoveShouldSetPanResponder: () => count > 0,
+        onPanResponderTerminationRequest: () => true,
+        onPanResponderGrant: (event) => selectAtX(event.nativeEvent.locationX),
+        onPanResponderMove: (event) => selectAtX(event.nativeEvent.locationX),
+        onPanResponderRelease: () => {
+          // Selection already follows the scrub; keep it on release.
+        },
+      }),
+    [count, selectAtX],
+  );
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
     const next = Math.round(event.nativeEvent.layout.width);

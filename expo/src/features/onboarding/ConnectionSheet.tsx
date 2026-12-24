@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -42,14 +42,19 @@ export function ConnectionSheet({
   const tokenRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const urlRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
-  useEffect(() => {
-    if (!visible) return;
-    setUrl(serverUrl || 'http://192.168.1.42:8787');
-    setToken(currentToken() || '');
-    setError(null);
-    setBusy(false);
-    setFocused(null);
-  }, [visible, serverUrl, currentToken]);
+  // Reset the form whenever the sheet opens or the saved server changes.
+  const seed = visible ? serverUrl : null;
+  const [prevSeed, setPrevSeed] = useState<string | null>(null);
+  if (seed !== prevSeed) {
+    setPrevSeed(seed);
+    if (seed !== null) {
+      setUrl(serverUrl || 'http://192.168.1.42:8787');
+      setToken(currentToken() || '');
+      setError(null);
+      setBusy(false);
+      setFocused(null);
+    }
+  }
 
   const close = () => {
     if (busy) return;

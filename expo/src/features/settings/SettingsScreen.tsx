@@ -18,10 +18,10 @@ import {
   ft,
   Hairline,
   InsetButton,
+  Panel,
   PulseDot,
   ScreenHeader,
 } from '../../components/Controls';
-import { Panel } from '../../components/Controls';
 import { ConnectionSheet, type ConnectionMode } from '../onboarding/ConnectionSheet';
 import { hapticError, hapticLight, hapticSelection, hapticSuccess } from '../../haptics';
 import type { AppearanceMode, ConnectionStatus } from '../../types';

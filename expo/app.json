@@ -10,12 +10,20 @@
     "backgroundColor": "#03161C",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dev.cauce.app"
+      "bundleIdentifier": "dev.cauce.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocalNetworkUsageDescription": "Cauce se conecta al bridge local de OpenCode en tu red para leer tus métricas.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true,
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
       "package": "dev.cauce.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#03161C"
       },
       "predictiveBackGestureEnabled": false
@@ -44,6 +52,21 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "owner": "arroyo46s-team",
+    "runtimeVersion": "exposdk:58.0.0",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "faa91577-9e94-4635-a62d-fafd197875e4"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/faa91577-9e94-4635-a62d-fafd197875e4"
     }
   }
 }
