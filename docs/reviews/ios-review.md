@@ -391,3 +391,17 @@ Ambos con exit 0. No se detectan errores de sintaxis ni regresiones de compilaci
 **`publicable con reservas`**
 
 Los dos **P1 están resueltos** con evidencia y no se detectan **P0** ni regresiones bloqueantes en los cambios aplicados. Quedan **P2/P3** abiertos (3 P2 resueltos, 4 P2 parciales, 5 P2 sin tocar; 2 P3 resueltos, 1 P3 parcial y 8 P3 pendientes) y sigue siendo obligatorio compilar y probar en Xcode 26 / Simulador, ya que esta verificación es únicamente estática.
+
+---
+
+## Addendum — ronda Sistema (25 dic 2026)
+
+- **Alcance:** quinta pestaña `AppTab.system` «Sistema» (`ios/Cauce/App/MainTabView.swift`, icono `server.rack`), modelos `SystemInfo*` (`Core/Models.swift`), `CauceAPI.fetchSystemInfo` (`Core/CauceAPI.swift`), estado/load de Sistema con guardas de generación y demo `DemoData.demoSystemInfo` (`Core/CauceStore.swift`, `Core/DemoData.swift`), vistas `Features/System/{SystemView,SystemPanels,SystemSupport,SystemSkeletonView}.swift` y la mención de Sistema en la cadencia de `Features/Settings/SettingsView.swift`.
+- **Comprobaciones estáticas:**
+  ```text
+  $ node /tmp/opencode/check-swift.mjs ios/Cauce
+  Swift syntax check: 49 files, 0 with errors, 0 error nodes.
+  $ python3 tools/validate-pbxproj.py ios/Cauce.xcodeproj/project.pbxproj
+  OK: pbxproj, scheme and Info.plist structure look consistent
+  ```
+- **Límite:** sin Xcode en esta máquina no se ha compilado ni probado en dispositivo; esta nota es solo estática y **no modifica el veredicto histórico** (`publicable con reservas`). Tampoco se ha probado en iPhone/Android físico la app Expo Go, cuya pestaña Sistema se verificó con Playwright sobre React Native Web contra el bridge real.
