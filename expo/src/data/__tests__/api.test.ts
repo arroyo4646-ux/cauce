@@ -8,9 +8,11 @@ import {
   fetchHealth,
   fetchSessionDetail,
   fetchSnapshot,
+  fetchSystemInfo,
+  isSystemInfo,
   normalizeBaseUrl,
 } from '../api';
-import { getDemoDetail, getDemoSnapshot } from '../demo';
+import { getDemoDetail, getDemoSnapshot, getDemoSystemInfo } from '../demo';
 
 describe('normalizeBaseUrl', () => {
   it('acepta host:puerto sin esquema y añade http://', () => {
@@ -209,5 +211,35 @@ describe('fetchHealth / fetchSnapshot / fetchSessionDetail', () => {
 
     fetchMock.mockResolvedValueOnce(mockResponse(200, { session: {}, steps: 'nope' }));
     await expect(fetchSessionDetail('http://bridge:8787', undefined, 'x')).rejects.toThrow(/respuesta inesperada/);
+  });
+
+  it('fetchSystemInfo pide /api/system con bearer y valida la forma', async () => {
+    const info = getDemoSystemInfo();
+    expect(isSystemInfo(info)).toBe(true);
+    fetchMock.mockResolvedValueOnce(mockResponse(200, info));
+
+    const res = await fetchSystemInfo('http://bridge:8787', ' tok ');
+    expect(res).toEqual(info);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://bridge:8787/api/system');
+    expect(init.method).toBe('GET');
+    expect(init.headers).toEqual({
+      Accept: 'application/json',
+      Authorization: 'Bearer tok',
+    });
+
+    fetchMock.mockResolvedValueOnce(mockResponse(200, { ...info, schemaVersion: 2 }));
+    await expect(fetchSystemInfo('http://bridge:8787')).rejects.toThrow(/respuesta inesperada/);
+
+    fetchMock.mockResolvedValueOnce(
+      mockResponse(200, { ...info, cpu: { ...info.cpu, loadAverage: [1, 2] } }),
+    );
+    await expect(fetchSystemInfo('http://bridge:8787')).rejects.toThrow(/respuesta inesperada/);
+
+    fetchMock.mockResolvedValueOnce(
+      mockResponse(200, { ...info, memory: { ...info.memory, totalBytes: null } }),
+    );
+    await expect(fetchSystemInfo('http://bridge:8787')).rejects.toThrow(/respuesta inesperada/);
   });
 });

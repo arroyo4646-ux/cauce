@@ -38,6 +38,7 @@ enum AppTab: String, CaseIterable, Hashable, Sendable, Identifiable {
     case home
     case sessions
     case insights
+    case system
     case settings
 
     var id: String { rawValue }
@@ -47,6 +48,7 @@ enum AppTab: String, CaseIterable, Hashable, Sendable, Identifiable {
         case .home: return "Ahora"
         case .sessions: return "Sesiones"
         case .insights: return "Análisis"
+        case .system: return "Sistema"
         case .settings: return "Ajustes"
         }
     }
@@ -56,6 +58,7 @@ enum AppTab: String, CaseIterable, Hashable, Sendable, Identifiable {
         case .home: return "water.waves"
         case .sessions: return "rectangle.stack"
         case .insights: return "scope"
+        case .system: return "server.rack"
         case .settings: return "slider.horizontal.3"
         }
     }
@@ -539,4 +542,138 @@ struct HealthOpenCode: Codable, Hashable, Sendable {
     var connected: Bool
     var dbPath: String?
     var version: String?
+}
+
+// MARK: - System (`GET /api/system`)
+
+/// Host observability payload from `GET /api/system` (schemaVersion 1).
+struct SystemInfo: Codable, Hashable, Sendable {
+    var schemaVersion: Int
+    var generatedAt: Double
+    var source: SourceInfo
+    var host: SystemHostInfo
+    var uptime: SystemUptime
+    var cpu: SystemCpuInfo
+    var memory: SystemMemoryInfo
+    var storage: SystemStorageInfo
+    var network: SystemNetworkInfo
+    var services: SystemServicesInfo
+    var processes: SystemProcessesInfo
+    var bridge: SystemBridgeInfo
+}
+
+struct SystemHostInfo: Codable, Hashable, Sendable {
+    var hostname: String
+    var platform: String
+    var distro: String?
+    var kernel: String
+    var arch: String
+    var hardwareVendor: String?
+    var hardwareModel: String?
+    var timezone: String
+    var rebootRequired: Bool
+}
+
+struct SystemUptime: Codable, Hashable, Sendable {
+    /// Seconds since boot (`os.uptime()`, rounded down by the bridge).
+    var seconds: Double
+    /// Unix timestamp in milliseconds (`generatedAt - seconds * 1000`).
+    var bootedAt: Double
+}
+
+struct SystemCpuInfo: Codable, Hashable, Sendable {
+    var available: Bool
+    var model: String?
+    var cores: Int
+    var speedMHz: Double?
+    var usage: Double?
+    var perCore: [Double]
+    /// `[1m, 5m, 15m]`; the UI requires at least three values before rendering them.
+    var loadAverage: [Double]
+    var temperatureC: Double?
+}
+
+struct SystemMemoryInfo: Codable, Hashable, Sendable {
+    var available: Bool
+    var totalBytes: Double
+    var usedBytes: Double
+    var availableBytes: Double
+    var freeBytes: Double
+    var buffersBytes: Double
+    var cachedBytes: Double
+    var swapTotalBytes: Double
+    var swapUsedBytes: Double
+    var usedPct: Double
+    var swapUsedPct: Double
+}
+
+struct SystemStorageItem: Codable, Hashable, Sendable, Identifiable {
+    var mount: String
+    var device: String?
+    var filesystem: String?
+    var totalBytes: Double
+    var usedBytes: Double
+    var availableBytes: Double
+    var usedPct: Double
+
+    var id: String { mount }
+}
+
+struct SystemStorageInfo: Codable, Hashable, Sendable {
+    var available: Bool
+    var items: [SystemStorageItem]
+}
+
+struct SystemNetworkInterface: Codable, Hashable, Sendable, Identifiable {
+    var name: String
+    var addresses: [String]
+    var state: String
+    var rxBytes: Double
+    var txBytes: Double
+
+    var id: String { name }
+}
+
+struct SystemNetworkInfo: Codable, Hashable, Sendable {
+    var available: Bool
+    var interfaces: [SystemNetworkInterface]
+    var listeningPorts: [Int]
+}
+
+struct SystemServiceItem: Codable, Hashable, Sendable, Identifiable {
+    var name: String
+    var active: String
+    var sub: String
+
+    var id: String { name }
+}
+
+struct SystemServicesInfo: Codable, Hashable, Sendable {
+    var available: Bool
+    var running: Int
+    var failed: Int
+    var items: [SystemServiceItem]
+}
+
+struct SystemProcessItem: Codable, Hashable, Sendable, Identifiable {
+    var pid: Int
+    var name: String
+    var rssBytes: Double
+
+    var id: Int { pid }
+}
+
+struct SystemProcessesInfo: Codable, Hashable, Sendable {
+    var available: Bool
+    var total: Int
+    var top: [SystemProcessItem]
+}
+
+struct SystemBridgeInfo: Codable, Hashable, Sendable {
+    var pid: Int
+    var version: String
+    var nodeVersion: String
+    var uptimeSeconds: Double
+    var rssBytes: Double
+    var tokenProtected: Bool
 }

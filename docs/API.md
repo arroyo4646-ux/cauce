@@ -31,6 +31,96 @@ All timestamps are **milliseconds since Unix epoch** (numbers). All ratios are f
 
 `opencode.version` is read from the newest `session_v2.version` when available, else `null`. If the database is missing/unreadable, return 200 with `ok: false`, `opencode.connected: false`, `error` (Spanish, human-readable, no secrets) so the app can explain it. If `CAUCE_TOKEN` is set, `GET /api/health` remains public.
 
+## `GET /api/system`
+
+Observabilidad de la máquina donde corre el bridge (VM o host Linux). Requiere el mismo bearer que el resto de `/api/*`; no admite query params ni métodos distintos de `GET`/`HEAD` (`405`). Todas las claves y arrays existen siempre; las secciones que no se puedan leer en el sistema devuelven `available: false` con valores neutros (`0`, `[]`, `null`). Los timestamps son milisegundos Unix; las fracciones están en `[0, 1]`.
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "generatedAt": 1798199000000,
+  "source": { "kind": "system", "label": "VM local", "privacy": "local" },
+  "host": {
+    "hostname": "t3-vm",
+    "platform": "linux",
+    "distro": "Ubuntu 24.04.1 LTS",          // /etc/os-release PRETTY_NAME; null si no existe
+    "kernel": "6.8.0-45-generic",
+    "arch": "x64",
+    "hardwareVendor": "QEMU",                 // DMI sys_vendor; null si no se puede leer
+    "hardwareModel": "Standard PC (Q35 + ICH9, 2009)", // DMI product_name; null si no
+    "timezone": "Europe/Madrid",              // zona por defecto del bridge
+    "rebootRequired": false                   // /run/reboot-required o /var/run/reboot-required
+  },
+  "uptime": {
+    "seconds": 1126560,                       // os.uptime() redondeado hacia abajo
+    "bootedAt": 1797072440000                 // generatedAt - uptime*1000
+  },
+  "cpu": {
+    "available": true,
+    "model": "AMD EPYC 7763 64-Core Processor", // null si no se conoce
+    "cores": 4,                               // CPUs lógicas
+    "speedMHz": 2445,                         // null si no se conoce
+    "usage": 0.124,                           // uso medio 0..1 muestreado ~200 ms; null si no disponible
+    "perCore": [0.08, 0.14, 0.1, 0.17],       // 0..1 por CPU; [] si no disponible
+    "loadAverage": [0.42, 0.38, 0.31],        // [1m, 5m, 15m]
+    "temperatureC": 43.5                      // null si no hay sensor térmico
+  },
+  "memory": {
+    "available": true,
+    "totalBytes": 16777216000,
+    "usedBytes": 6375342080,                  // total - available
+    "availableBytes": 10401873920,            // MemAvailable
+    "freeBytes": 2147483648,
+    "buffersBytes": 134217728,
+    "cachedBytes": 5033164800,
+    "swapTotalBytes": 2147483648,
+    "swapUsedBytes": 0,                       // swapTotal - swapFree
+    "usedPct": 0.38,                          // usedBytes / totalBytes
+    "swapUsedPct": 0                          // swapUsedBytes / swapTotalBytes (0 si no hay swap)
+  },
+  "storage": {
+    "available": true,
+    "items": [                                // "/" primero; hasta 6 sistemas de archivos reales sin repetir dispositivo (statfs)
+      {
+        "mount": "/", "device": "/dev/sda1", "filesystem": "ext4",
+        "totalBytes": 54000000000, "usedBytes": 25000000000,
+        "availableBytes": 26000000000, "usedPct": 0.46 // usedBytes / totalBytes
+      }
+    ]
+  },
+  "network": {
+    "available": true,
+    "interfaces": [                           // sin loopback, link-local (fe80::) ni interfaces virtuales de contenedores (veth*, br-*, docker*, virbr*, cni*); máx. 8; orden por rx+tx descendente
+      { "name": "eth0", "addresses": ["2.28.38.64"], "state": "up", "rxBytes": 123456, "txBytes": 654321 } // state: operstate; si es "unknown" con IFF_UP y carrier activo → "up"
+    ],
+    "listeningPorts": [22, 443, 8787]         // puertos TCP en LISTEN (IPv4+IPv6), únicos y ordenados; máx. 40
+  },
+  "services": {
+    "available": true,                        // false si systemctl no está disponible
+    "running": 9,
+    "failed": 0,
+    "items": [                                // running + failed; failed primero, luego servicios clave (cauce-bridge, tailscaled, ssh, systemd-journald, docker, containerd, fail2ban, postgresql) y luego alfabético; máx. 20
+      { "name": "cauce-bridge.service", "active": "active", "sub": "running" }
+    ]
+  },
+  "processes": {
+    "available": true,
+    "total": 142,                             // procesos visibles en /proc
+    "top": [ { "pid": 3766818, "name": "node", "rssBytes": 16200000 } ] // top 5 por RSS; solo nombre (comm), nunca cmdline
+  },
+  "bridge": {
+    "pid": 3766818,
+    "version": "1.0.0",
+    "nodeVersion": "v22.24.0",
+    "uptimeSeconds": 3600,                    // process.uptime()
+    "rssBytes": 16200000,
+    "tokenProtected": true                    // CAUCE_TOKEN configurado
+  }
+}
+```
+
+Privacidad: no se devuelven variables de entorno, líneas de comandos, argumentos de procesos, contenido de archivos, rutas de usuario ni credenciales. Las direcciones de red son las de las interfaces no virtuales (LAN/Tailscale) sin loopback ni IPv6 link-local. Si `systemctl` falla o no existe, `services.available` es `false` y la respuesta sigue siendo `200`. `generatedAt` cambia en cada petición (se muestrea CPU/red durante la petición).
+
 ## `GET /api/snapshot`
 
 Query:

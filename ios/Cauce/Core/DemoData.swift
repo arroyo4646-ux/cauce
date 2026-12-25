@@ -81,6 +81,121 @@ enum DemoData {
         SnapshotRange.allCases.allSatisfy { resourceData(named: resourceName(for: $0)) != nil }
     }
 
+    /// Synthetic host payload matching `GET /api/system` (schemaVersion 1) for demo mode:
+    /// VM with 13 days of uptime, 4 cores, 16 GB RAM, one disk, two interfaces and systemd.
+    static let demoSystemInfo: SystemInfo = {
+        let generatedAt: Double = 1_798_200_000_000
+        let uptimeSeconds: Double = 13 * 86_400 + 7 * 3_600 + 42 * 60
+        return SystemInfo(
+            schemaVersion: 1,
+            generatedAt: generatedAt,
+            source: SourceInfo(kind: "system", label: "VM local", privacy: "local"),
+            host: SystemHostInfo(
+                hostname: "t3-vm-demo",
+                platform: "linux",
+                distro: "Ubuntu 24.04.1 LTS",
+                kernel: "6.8.0-45-generic",
+                arch: "x64",
+                hardwareVendor: "QEMU",
+                hardwareModel: "Standard PC (Q35 + ICH9, 2009)",
+                timezone: "Europe/Madrid",
+                rebootRequired: false
+            ),
+            uptime: SystemUptime(
+                seconds: uptimeSeconds,
+                bootedAt: generatedAt - uptimeSeconds * 1000
+            ),
+            cpu: SystemCpuInfo(
+                available: true,
+                model: "AMD EPYC 7763 64-Core Processor",
+                cores: 4,
+                speedMHz: 2445,
+                usage: 0.186,
+                perCore: [0.12, 0.21, 0.16, 0.25],
+                loadAverage: [0.42, 0.38, 0.31],
+                temperatureC: 43.5
+            ),
+            memory: SystemMemoryInfo(
+                available: true,
+                totalBytes: 17_179_869_184,
+                usedBytes: 6_871_947_674,
+                availableBytes: 10_307_921_510,
+                freeBytes: 3_221_225_472,
+                buffersBytes: 134_217_728,
+                cachedBytes: 5_368_709_120,
+                swapTotalBytes: 2_147_483_648,
+                swapUsedBytes: 0,
+                usedPct: 0.40,
+                swapUsedPct: 0
+            ),
+            storage: SystemStorageInfo(
+                available: true,
+                items: [
+                    SystemStorageItem(
+                        mount: "/",
+                        device: "/dev/sda1",
+                        filesystem: "ext4",
+                        totalBytes: 68_719_476_736,
+                        usedBytes: 27_105_837_056,
+                        availableBytes: 38_405_406_720,
+                        usedPct: 0.39
+                    )
+                ]
+            ),
+            network: SystemNetworkInfo(
+                available: true,
+                interfaces: [
+                    SystemNetworkInterface(
+                        name: "eth0",
+                        addresses: ["2.28.38.64"],
+                        state: "up",
+                        rxBytes: 1_204_889_331,
+                        txBytes: 3_482_119_204
+                    ),
+                    SystemNetworkInterface(
+                        name: "tailscale0",
+                        addresses: ["100.103.195.33"],
+                        state: "unknown",
+                        rxBytes: 512_004_119,
+                        txBytes: 483_212_442
+                    )
+                ],
+                listeningPorts: [22, 443, 8787]
+            ),
+            services: SystemServicesInfo(
+                available: true,
+                running: 9,
+                failed: 0,
+                items: [
+                    SystemServiceItem(name: "cauce-bridge.service", active: "active", sub: "running"),
+                    SystemServiceItem(name: "cron.service", active: "active", sub: "running"),
+                    SystemServiceItem(name: "ssh.service", active: "active", sub: "running"),
+                    SystemServiceItem(name: "systemd-journald.service", active: "active", sub: "running"),
+                    SystemServiceItem(name: "tailscaled.service", active: "active", sub: "running")
+                ]
+            ),
+            processes: SystemProcessesInfo(
+                available: true,
+                total: 142,
+                top: [
+                    SystemProcessItem(pid: 4821, name: "node", rssBytes: 46_137_344),
+                    SystemProcessItem(pid: 1024, name: "tailscaled", rssBytes: 31_457_280),
+                    SystemProcessItem(pid: 892, name: "systemd-journald", rssBytes: 24_117_248),
+                    SystemProcessItem(pid: 640, name: "sshd", rssBytes: 12_582_912),
+                    SystemProcessItem(pid: 318, name: "systemd", rssBytes: 10_485_760)
+                ]
+            ),
+            bridge: SystemBridgeInfo(
+                pid: 4821,
+                version: "1.0.0",
+                nodeVersion: "v22.24.0",
+                uptimeSeconds: 18_420,
+                rssBytes: 46_137_344,
+                tokenProtected: true
+            )
+        )
+    }()
+
     /// Drops cached decodes (useful after reinstalling or in tests).
     static func resetCache() {
         snapshotCache.removeAll()

@@ -214,7 +214,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .tint(.cauceCoral)
                 .accessibilityLabel(Text("Actualizar cada"))
-                Text("En modo en vivo refresca Ahora y Análisis. Manual desactiva el auto-refresco.")
+                Text("En modo en vivo refresca Ahora, Análisis y Sistema. Manual desactiva el auto-refresco.")
                     .font(.cauceBody(.caption))
                     .foregroundStyle(Color.cauceMuted)
                     .fixedSize(horizontal: false, vertical: true)

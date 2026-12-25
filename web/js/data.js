@@ -1,5 +1,7 @@
 // Cauce — data access: bundled demo snapshots + optional local bridge (demo/live).
 
+import { isSystemPayload, SYSTEM_INVALID_ERROR } from './system.js';
+
 export const TZ = 'Europe/Madrid';
 
 const DEMO_SNAPSHOT_FILES = {
@@ -13,6 +15,7 @@ const snapshotCache = new Map();
 let demoDetailsPromise = null;
 let demoDetails = null;
 const detailCache = new Map();
+const systemCache = new Map();
 
 function modeKey(mode, baseUrl) {
   return mode === 'live' ? `live|${baseUrl || ''}` : 'demo';
@@ -20,6 +23,7 @@ function modeKey(mode, baseUrl) {
 
 export const URL_FORMAT_ERROR = 'La dirección no es válida. Usa el formato http://192.168.1.42:8787.';
 export const DEMO_DATA_ERROR = 'No se pudieron cargar los datos de ejemplo. Comprueba tu conexión y vuelve a intentarlo.';
+export const DEMO_SYSTEM_ERROR = 'No se pudieron cargar los datos de ejemplo del sistema. Comprueba tu conexión y vuelve a intentarlo.';
 
 function isValidHostname(host) {
   if (!host) return false;
@@ -177,11 +181,35 @@ export async function loadSnapshot({ mode, baseUrl, token, range, force = false 
   return data;
 }
 
+/** Machine observability: `GET /api/system` in live mode, bundled JSON in demo. */
+export async function loadSystem({ mode, baseUrl, token, force = false } = {}) {
+  const mkey = modeKey(mode, baseUrl);
+  if (!force && systemCache.has(mkey)) return systemCache.get(mkey);
+  let data;
+  if (mode === 'live') {
+    if (!baseUrl) throw new Error('No hay un bridge configurado.');
+    data = await fetchJson(`${baseUrl}/api/system`, { token, timeoutMs: 6000 });
+    if (!isSystemPayload(data)) throw new Error(SYSTEM_INVALID_ERROR);
+  } else {
+    try {
+      const response = await fetch('data/demo-system.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      data = await response.json();
+      if (!isSystemPayload(data)) throw new Error('Formato inesperado');
+    } catch {
+      throw new Error(DEMO_SYSTEM_ERROR);
+    }
+  }
+  systemCache.set(mkey, data);
+  return data;
+}
+
 export function clearCacheFor(mode, baseUrl) {
   const prefix = `${modeKey(mode, baseUrl)}|`;
   for (const key of [...snapshotCache.keys()]) {
     if (key.startsWith(prefix)) snapshotCache.delete(key);
   }
+  systemCache.delete(modeKey(mode, baseUrl));
 }
 
 async function loadDemoDetailsFile() {

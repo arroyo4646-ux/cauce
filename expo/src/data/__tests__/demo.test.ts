@@ -5,6 +5,7 @@ import {
   getDemoDetail,
   getDemoDetails,
   getDemoSnapshot,
+  getDemoSystemInfo,
 } from '../demo';
 import type { RangeKey } from '../../types';
 
@@ -85,5 +86,37 @@ describe('datos demo', () => {
     expect(detail.prompts.length).toBeGreaterThan(0);
     expect(detail.tools.length).toBeGreaterThan(0);
     expect(detail.generatedAt).toBe(getDemoSnapshot('all').generatedAt);
+  });
+});
+
+describe('getDemoSystemInfo', () => {
+  it('devuelve una VM de ejemplo coherente con el contrato /api/system', () => {
+    const info = getDemoSystemInfo();
+    expect(info.schemaVersion).toBe(1);
+    expect(info.source.kind).toBe('system');
+    expect(info.host.hostname).toBe('t3-vm-demo');
+    expect(info.host.distro).toContain('Ubuntu');
+    expect(info.uptime.seconds).toBe(13 * 86400 + 7 * 3600 + 42 * 60);
+    expect(info.uptime.bootedAt + info.uptime.seconds * 1000).toBe(info.generatedAt);
+    expect(Math.floor(info.uptime.seconds / 86400)).toBe(13);
+    expect(info.cpu.cores).toBe(4);
+    expect(info.cpu.perCore).toHaveLength(4);
+    expect(info.cpu.perCore.every((v) => v >= 0 && v <= 1)).toBe(true);
+    expect(info.cpu.loadAverage).toHaveLength(3);
+    expect(info.cpu.usage).toBeCloseTo(
+      info.cpu.perCore.reduce((a, b) => a + b, 0) / info.cpu.perCore.length,
+      2,
+    );
+    expect(info.memory.usedBytes + info.memory.availableBytes).toBe(info.memory.totalBytes);
+    expect(info.storage.items[0].mount).toBe('/');
+    expect(info.storage.items[0].usedPct).toBeGreaterThan(0);
+    expect(info.network.interfaces.length).toBeGreaterThanOrEqual(2);
+    expect(info.network.listeningPorts).toEqual([...info.network.listeningPorts].sort((a, b) => a - b));
+    const byteTotals = info.network.interfaces.map((i) => i.rxBytes + i.txBytes);
+    expect(byteTotals).toEqual([...byteTotals].sort((a, b) => b - a));
+    expect(info.services.items.length).toBeGreaterThanOrEqual(4);
+    expect(info.services.items.some((s) => s.name === 'cauce-bridge.service')).toBe(true);
+    expect(info.processes.top).toHaveLength(5);
+    expect(info.bridge.tokenProtected).toBe(true);
   });
 });

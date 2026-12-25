@@ -19,6 +19,7 @@ import {
   normalizeTimeZone,
   RANGE_KEYS,
 } from './time.js';
+import { createSystemCollector } from './system.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
@@ -224,7 +225,8 @@ function serveStatic(req, res, pathname, webDir) {
 
 /**
  * Create an HTTP request handler. Options:
- * dbPath, webDir, token, defaultTz, now (number|function), logger (line => void)
+ * dbPath, webDir, token, defaultTz, now (number|function), logger (line => void),
+ * systemInfo (optional async () => payload; defaults to the local collector)
  */
 export function createApp(options = {}) {
   const config = {
@@ -240,6 +242,14 @@ export function createApp(options = {}) {
           : () => Date.now(),
     logger: typeof options.logger === 'function' ? options.logger : () => {},
   };
+  const systemInfo =
+    typeof options.systemInfo === 'function'
+      ? options.systemInfo
+      : createSystemCollector({
+          now: config.now,
+          timezone: config.defaultTz,
+          tokenProtected: Boolean(config.token),
+        });
 
   async function handler(req, res) {
     const startedAt = Date.now();
@@ -304,6 +314,25 @@ export function createApp(options = {}) {
 
         if (method !== 'GET' && method !== 'HEAD') {
           respondJson(405, { error: 'Método no permitido' });
+          finish();
+          return;
+        }
+
+        if (pathname === '/api/system') {
+          let payload;
+          try {
+            payload = await systemInfo();
+          } catch {
+            try {
+              config.logger('No se pudo leer el estado del servidor');
+            } catch {
+              // logging must never break responses
+            }
+            respondJson(503, { error: 'No se pudo leer el estado del servidor' });
+            finish();
+            return;
+          }
+          respondJson(200, payload);
           finish();
           return;
         }

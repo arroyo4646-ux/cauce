@@ -1,5 +1,5 @@
 export type RangeKey = 'today' | '7d' | '30d' | 'all';
-export type TabKey = 'home' | 'sessions' | 'insights' | 'settings';
+export type TabKey = 'home' | 'sessions' | 'insights' | 'system' | 'settings';
 export type AppearanceMode = 'system' | 'dark' | 'light';
 export type PlatformTone = 'dark' | 'light';
 export type InsightTone = 'positive' | 'neutral' | 'warning';
@@ -264,6 +264,128 @@ export interface HealthResponse {
   time: number;
   opencode?: { connected: boolean; dbPath?: string; version?: string | null };
   error?: string;
+}
+
+// --- VM / host observability (`GET /api/system`) ---------------------------------
+
+export interface SystemHostInfo {
+  hostname: string;
+  platform: string;
+  distro: string | null;
+  kernel: string;
+  arch: string;
+  hardwareVendor: string | null;
+  hardwareModel: string | null;
+  timezone: string;
+  rebootRequired: boolean;
+}
+
+export interface SystemUptime {
+  seconds: number;
+  bootedAt: number;
+}
+
+export interface SystemCpuInfo {
+  available: boolean;
+  model: string | null;
+  cores: number;
+  speedMHz: number | null;
+  usage: number | null;
+  perCore: number[];
+  loadAverage: [number, number, number];
+  temperatureC: number | null;
+}
+
+export interface SystemMemoryInfo {
+  available: boolean;
+  totalBytes: number;
+  usedBytes: number;
+  availableBytes: number;
+  freeBytes: number;
+  buffersBytes: number;
+  cachedBytes: number;
+  swapTotalBytes: number;
+  swapUsedBytes: number;
+  usedPct: number;
+  swapUsedPct: number;
+}
+
+export interface SystemStorageItem {
+  mount: string;
+  device: string | null;
+  filesystem: string | null;
+  totalBytes: number;
+  usedBytes: number;
+  availableBytes: number;
+  usedPct: number;
+}
+
+export interface SystemStorageInfo {
+  available: boolean;
+  items: SystemStorageItem[];
+}
+
+export interface SystemNetworkInterface {
+  name: string;
+  addresses: string[];
+  state: string;
+  rxBytes: number;
+  txBytes: number;
+}
+
+export interface SystemNetworkInfo {
+  available: boolean;
+  interfaces: SystemNetworkInterface[];
+  listeningPorts: number[];
+}
+
+export interface SystemServiceItem {
+  name: string;
+  active: string;
+  sub: string;
+}
+
+export interface SystemServicesInfo {
+  available: boolean;
+  running: number;
+  failed: number;
+  items: SystemServiceItem[];
+}
+
+export interface SystemProcessItem {
+  pid: number;
+  name: string;
+  rssBytes: number;
+}
+
+export interface SystemProcessesInfo {
+  available: boolean;
+  total: number;
+  top: SystemProcessItem[];
+}
+
+export interface SystemBridgeInfo {
+  pid: number;
+  version: string;
+  nodeVersion: string;
+  uptimeSeconds: number;
+  rssBytes: number;
+  tokenProtected: boolean;
+}
+
+export interface SystemInfo {
+  schemaVersion: number;
+  generatedAt: number;
+  source: SourceInfo;
+  host: SystemHostInfo;
+  uptime: SystemUptime;
+  cpu: SystemCpuInfo;
+  memory: SystemMemoryInfo;
+  storage: SystemStorageInfo;
+  network: SystemNetworkInfo;
+  services: SystemServicesInfo;
+  processes: SystemProcessesInfo;
+  bridge: SystemBridgeInfo;
 }
 
 export type ConnectionStatus =

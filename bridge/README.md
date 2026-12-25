@@ -63,6 +63,10 @@ curl -s http://localhost:8787/api/health
 curl -s -H "Authorization: Bearer $CAUCE_TOKEN" \
   "http://localhost:8787/api/snapshot?range=today&tz=Europe/Madrid"
 
+# Host/VM observability (uptime, CPU, memory, disks, network, services, processes, bridge)
+curl -s -H "Authorization: Bearer $CAUCE_TOKEN" \
+  "http://localhost:8787/api/system"
+
 curl -s -H "Authorization: Bearer $CAUCE_TOKEN" \
   "http://localhost:8787/api/snapshot?range=7d&tz=Europe/Madrid&limit=50"
 

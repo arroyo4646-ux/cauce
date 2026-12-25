@@ -9,6 +9,7 @@ import { GlassTabBar } from './TabBar';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { SessionsScreen } from '../features/sessions/SessionsScreen';
 import { InsightsScreen } from '../features/insights/InsightsScreen';
+import { SystemScreen } from '../features/system/SystemScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { hapticSelection } from '../haptics';
 
@@ -39,6 +40,7 @@ export function MainShell() {
         {selectedTab === 'home' ? <HomeScreen /> : null}
         {selectedTab === 'sessions' ? <SessionsScreen /> : null}
         {selectedTab === 'insights' ? <InsightsScreen /> : null}
+        {selectedTab === 'system' ? <SystemScreen /> : null}
         {selectedTab === 'settings' ? <SettingsScreen /> : null}
       </View>
       <GlassTabBar

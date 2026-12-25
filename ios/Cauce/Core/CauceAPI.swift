@@ -92,6 +92,17 @@ struct CauceAPI {
         return response
     }
 
+    /// `GET /api/system` (12 s timeout). Host observability of the machine running the bridge.
+    static func fetchSystemInfo(baseURL: URL, token: String? = nil) async throws -> SystemInfo {
+        try await get(
+            SystemInfo.self,
+            baseURL: baseURL,
+            rawPath: "/api/system",
+            token: token,
+            timeout: 12
+        )
+    }
+
     /// `GET /api/snapshot?range=&tz=` (20 s timeout).
     static func snapshot(
         baseURL: URL,

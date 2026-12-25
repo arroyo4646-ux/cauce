@@ -9,6 +9,7 @@ import type {
   SessionDetail,
   SessionSummary,
   Snapshot,
+  SystemInfo,
   TabKey,
 } from '../types';
 import {
@@ -17,10 +18,11 @@ import {
   fetchHealth,
   fetchSessionDetail,
   fetchSnapshot,
+  fetchSystemInfo,
   GENERIC_CONNECTION_ERROR,
   normalizeBaseUrl,
 } from '../data/api';
-import { getDemoDetail, getDemoSnapshot } from '../data/demo';
+import { getDemoDetail, getDemoSnapshot, getDemoSystemInfo } from '../data/demo';
 import { clamp } from '../format';
 
 const KEYS = {
@@ -68,6 +70,10 @@ export interface CauceContextValue {
   sessionsSnapshot?: Snapshot;
   insightsSnapshot?: Snapshot;
   allSnapshot?: Snapshot;
+  systemInfo?: SystemInfo;
+  systemLoading: boolean;
+  systemError?: string;
+  systemUpdatedAt: number | null;
   enterDemo: () => Promise<void>;
   connectLive: (serverUrl: string, token: string) => Promise<string | null>;
   pingLive: (manual?: boolean) => Promise<void>;
@@ -75,6 +81,7 @@ export interface CauceContextValue {
   loadRange: (range: RangeKey, force?: boolean) => Promise<void>;
   setInsightsRange: (range: RangeKey) => Promise<void>;
   loadDetail: (id: string) => Promise<SessionDetail | null>;
+  loadSystemInfo: (force?: boolean) => Promise<void>;
   findSession: (id: string) => SessionSummary | null;
   currentToken: () => string;
   showIntro: () => void;
@@ -150,6 +157,10 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
   const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
   const [details, setDetails] = useState<Record<string, SessionDetail>>({});
   const [detailErrors, setDetailErrors] = useState<Record<string, string>>({});
+  const [systemInfo, setSystemInfo] = useState<SystemInfo | undefined>(undefined);
+  const [systemLoading, setSystemLoading] = useState(false);
+  const [systemError, setSystemError] = useState<string | undefined>(undefined);
+  const [systemUpdatedAt, setSystemUpdatedAt] = useState<number | null>(null);
 
   const configRef = useRef<Config>({ isDemo: true, baseUrl: '', token: '', generation: 0 });
   const snapshotsRef = useRef<Partial<Record<RangeKey, Snapshot>>>({});
@@ -159,6 +170,13 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
   const refreshSecondsRef = useRef(15);
   const phaseRef = useRef<'onboarding' | 'main'>('onboarding');
   const goalRef = useRef(600);
+  const selectedTabRef = useRef<TabKey>('home');
+  const systemInfoRef = useRef<SystemInfo | undefined>(undefined);
+  const systemLoadingRef = useRef(false);
+
+  useEffect(() => {
+    selectedTabRef.current = selectedTab;
+  }, [selectedTab]);
 
   useEffect(() => {
     insightsRangeRef.current = insightsRange;
@@ -227,6 +245,14 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
     [applySnapshot],
   );
 
+  const applyDemoSystem = useCallback(() => {
+    const info = getDemoSystemInfo();
+    systemInfoRef.current = info;
+    setSystemInfo(info);
+    setSystemError(undefined);
+    setSystemUpdatedAt(Date.now());
+  }, []);
+
   const loadDemoSnapshots = useCallback(() => {
     for (const range of ALL_RANGES) {
       applySnapshot(range, getDemoSnapshot(range));
@@ -235,7 +261,8 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
     setLoadingRanges(new Set());
     setErrors({});
     setLastSyncAt(Date.now());
-  }, [applySnapshot]);
+    applyDemoSystem();
+  }, [applySnapshot, applyDemoSystem]);
 
   const connectionStatusRef = useRef<ConnectionStatus>({ kind: 'unknown' });
   useEffect(() => {
@@ -264,6 +291,44 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
       if (generation !== configRef.current.generation || configRef.current.isDemo) return;
       if (manual) setConnectionStatus({ kind: 'offline', message: friendly(err) });
       else setConnectionStatus(previous.kind === 'online' ? previous : { kind: 'offline', message: friendly(err) });
+    }
+  }, []);
+
+  const loadSystemInfo = useCallback(async (force = false): Promise<void> => {
+    if (!force && systemInfoRef.current) return;
+    if (systemLoadingRef.current) return;
+    const cfg = configRef.current;
+    const generation = cfg.generation;
+    systemLoadingRef.current = true;
+    setSystemLoading(true);
+    try {
+      let info: SystemInfo;
+      if (cfg.isDemo) {
+        info = getDemoSystemInfo();
+      } else {
+        if (!cfg.baseUrl) {
+          throw new Error('Configura la dirección del bridge para ver el estado del servidor.');
+        }
+        info = await fetchSystemInfo(cfg.baseUrl, cfg.token || undefined);
+        if (generation !== configRef.current.generation || configRef.current.isDemo) return;
+      }
+      systemInfoRef.current = info;
+      setSystemInfo(info);
+      setSystemError(undefined);
+      setSystemUpdatedAt(Date.now());
+    } catch (err) {
+      if (generation !== configRef.current.generation) return;
+      setSystemError(
+        friendly(
+          err,
+          'No se pudo leer el estado del servidor. Comprueba que el bridge siga encendido y en tu red.',
+        ),
+      );
+    } finally {
+      if (generation === configRef.current.generation) {
+        systemLoadingRef.current = false;
+        setSystemLoading(false);
+      }
     }
   }, []);
 
@@ -331,6 +396,7 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
         void loadRange(savedInsights, true);
         void loadRange('all', true);
         void pingLive(false);
+        void loadSystemInfo(true);
       } else if (hasOnboarded) {
         configRef.current = { isDemo: true, baseUrl: '', token: savedToken, generation: 1 };
         setIsDemo(true);
@@ -349,22 +415,29 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [loadDemoSnapshots, loadRange, pingLive]);
+  }, [loadDemoSnapshots, loadRange, pingLive, loadSystemInfo]);
 
   const enterDemo = useCallback(async (): Promise<void> => {
     configRef.current = { isDemo: true, baseUrl: '', token: '', generation: configRef.current.generation + 1 };
     snapshotsRef.current = {};
     detailsRef.current = {};
     loadingRef.current.clear();
+    systemInfoRef.current = undefined;
+    systemLoadingRef.current = false;
     setSnapshots({});
     setDetails({});
     setDetailErrors({});
     setErrors({});
     setLoadingRanges(new Set());
+    setSystemInfo(undefined);
+    setSystemError(undefined);
+    setSystemUpdatedAt(null);
+    setSystemLoading(false);
     setIsDemo(true);
     setPhase('main');
     phaseRef.current = 'main';
     setSelectedTabState('home');
+    selectedTabRef.current = 'home';
     setConnectionStatus({ kind: 'demo' });
     loadDemoSnapshots();
     await Promise.all([
@@ -389,11 +462,17 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
         snapshotsRef.current = { today };
         detailsRef.current = {};
         loadingRef.current.clear();
+        systemInfoRef.current = undefined;
+        systemLoadingRef.current = false;
         setSnapshots({ today });
         setDetails({});
         setDetailErrors({});
         setErrors({});
         setLoadingRanges(new Set());
+        setSystemInfo(undefined);
+        setSystemError(undefined);
+        setSystemUpdatedAt(null);
+        setSystemLoading(false);
         setServerUrl(baseUrl);
         setIsDemo(false);
         setPhase('main');
@@ -412,12 +491,13 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
         if (range !== 'today') void loadRange(range, true);
         void loadRange('all', true);
         void pingLive(false);
+        void loadSystemInfo(true);
         return null;
       } catch (err) {
         return friendly(err);
       }
     },
-    [loadRange, pingLive],
+    [loadRange, pingLive, loadSystemInfo],
   );
 
   const refreshAll = useCallback(async (): Promise<void> => {
@@ -429,9 +509,10 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
       loadRange('today', true),
       loadRange(insightsRangeRef.current, true),
       loadRange('all', true),
+      loadSystemInfo(true),
     ]);
     await pingLive(false);
-  }, [loadDemoSnapshots, loadRange, pingLive]);
+  }, [loadDemoSnapshots, loadRange, pingLive, loadSystemInfo]);
 
   const setInsightsRange = useCallback(
     async (range: RangeKey): Promise<void> => {
@@ -498,15 +579,22 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
     snapshotsRef.current = {};
     detailsRef.current = {};
     loadingRef.current.clear();
+    systemInfoRef.current = undefined;
+    systemLoadingRef.current = false;
     setSnapshots({});
     setDetails({});
     setDetailErrors({});
     setErrors({});
     setLoadingRanges(new Set());
+    setSystemInfo(undefined);
+    setSystemError(undefined);
+    setSystemUpdatedAt(null);
+    setSystemLoading(false);
     setPhase('onboarding');
     phaseRef.current = 'onboarding';
     setConnectionStatus({ kind: 'unknown' });
     setSelectedTabState('home');
+    selectedTabRef.current = 'home';
     setSearchQuery('');
     setLastSyncAt(null);
     void persist(KEYS.hasOnboarded, '0');
@@ -537,6 +625,7 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSelectedTab = useCallback((tab: TabKey) => {
+    selectedTabRef.current = tab;
     setSelectedTabState(tab);
   }, []);
 
@@ -554,6 +643,7 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
         loadRange('all', true),
       ]);
       if (!cancelled) await pingLive(false);
+      if (!cancelled && selectedTabRef.current === 'system') void loadSystemInfo(true);
     };
     const id = setInterval(() => {
       void tick();
@@ -562,7 +652,7 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
       clearInterval(id);
     };
-  }, [hydrated, phase, isDemo, refreshSeconds, loadRange, pingLive]);
+  }, [hydrated, phase, isDemo, refreshSeconds, loadRange, pingLive, loadSystemInfo]);
 
   const todaySnapshot = snapshots.today;
   const sessionsSnapshot = snapshots.all ?? snapshots['30d'] ?? snapshots['7d'];
@@ -593,6 +683,10 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
       sessionsSnapshot,
       insightsSnapshot,
       allSnapshot,
+      systemInfo,
+      systemLoading,
+      systemError,
+      systemUpdatedAt,
       enterDemo,
       connectLive,
       pingLive,
@@ -600,6 +694,7 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
       loadRange,
       setInsightsRange,
       loadDetail,
+      loadSystemInfo,
       findSession,
       currentToken,
       showIntro,
@@ -615,9 +710,10 @@ export function CauceProvider({ children }: { children: React.ReactNode }) {
       hydrated, phase, isDemo, serverUrl, connectionStatus, snapshots, loadingRanges, errors,
       insightsRange, selectedTab, monthlyGoalMillions, refreshSeconds, appearance, hapticsEnabled,
       searchQuery, lastSyncAt, details, detailErrors, todaySnapshot, sessionsSnapshot,
-      insightsSnapshot, allSnapshot, enterDemo, connectLive, pingLive, refreshAll, loadRange,
-      setInsightsRange, loadDetail, findSession, currentToken, showIntro, resetToOnboarding,
-      setAppearance, setMonthlyGoal, setRefreshSeconds, setHapticsEnabled, setSelectedTab,
+      insightsSnapshot, allSnapshot, systemInfo, systemLoading, systemError, systemUpdatedAt,
+      enterDemo, connectLive, pingLive, refreshAll, loadRange, setInsightsRange, loadDetail,
+      loadSystemInfo, findSession, currentToken, showIntro, resetToOnboarding, setAppearance,
+      setMonthlyGoal, setRefreshSeconds, setHapticsEnabled, setSelectedTab,
     ],
   );
 

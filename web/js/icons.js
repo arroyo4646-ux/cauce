@@ -27,6 +27,8 @@ const ICONS = {
   link: '<path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l2.6-2.6a4.2 4.2 0 0 0-6-6l-1.3 1.3"/><path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-2.6 2.6a4.2 4.2 0 0 0 6 6l1.3-1.3"/>',
   back: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
   reset: '<path d="M4.5 5v5h5"/><path d="M5.2 9.8A7.8 7.8 0 1 1 5 14"/>',
+  server: '<rect x="4" y="4.5" width="16" height="6.4" rx="2"/><rect x="4" y="13.1" width="16" height="6.4" rx="2"/><path d="M7.7 7.7h.01M7.7 16.3h.01"/><path d="M11.2 7.7h4.2M11.2 16.3h4.2"/>',
+  thermo: '<path d="M10 13.6V5.2a2 2 0 0 1 4 0v8.4a4 4 0 0 1-4 0Z"/><path d="M12 10v5.2"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/>',
 };
 
 export function icon(name, size = 18, strokeWidth = 1.8) {

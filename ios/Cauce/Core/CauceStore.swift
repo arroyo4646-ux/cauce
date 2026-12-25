@@ -23,6 +23,14 @@ final class CauceStore {
     var details: [String: SessionDetail] = [:]
     var loadingRanges: Set<SnapshotRange> = []
     var errors: [SnapshotRange: String] = [:]
+    /// Last successful host observability payload (`GET /api/system`), live or demo.
+    var systemInfo: SystemInfo?
+    /// Friendly Spanish message of the last failed system attempt. May be non-nil while a
+    /// previous `systemInfo` is still displayed (refresh failed); show the error panel only
+    /// when `systemInfo == nil`.
+    var systemError: String?
+    var systemLoading: Bool = false
+    var systemUpdatedAt: Date?
     var lastSyncAt: Date?
     var insightsRange: SnapshotRange = .sevenDays
     var selectedTab: AppTab = .home
@@ -175,6 +183,7 @@ final class CauceStore {
         phase = .main
         details.removeAll()
         errors.removeAll()
+        resetSystemState()
         await loadDemoSnapshots(force: true)
     }
 
@@ -214,6 +223,7 @@ final class CauceStore {
             details.removeAll()
             errors.removeAll()
             loadingRanges.removeAll()
+            resetSystemState()
             authFailedThisCycle = false
             serverURLString = baseURL.absoluteString
             token = trimmedToken
@@ -241,6 +251,9 @@ final class CauceStore {
             }
             Task { @MainActor in
                 await self.load(.all, force: true)
+            }
+            Task { @MainActor in
+                await self.loadSystemInfo(force: true)
             }
             Task { @MainActor in
                 let status = await self.healthStatus(baseURL: baseURL)
@@ -324,8 +337,8 @@ final class CauceStore {
         }
     }
 
-    /// Reloads `.today`, the selected insights range and `.all` concurrently, and refreshes the
-    /// connection status with a silent health check. Fast enough for `.refreshable`.
+    /// Reloads `.today`, the selected insights range, `.all` and `/api/system` concurrently, and
+    /// refreshes the connection status with a silent health check. Fast enough for `.refreshable`.
     func refreshAll(force: Bool = true) async {
         if isDemo {
             await loadDemoSnapshots(force: force)
@@ -347,13 +360,77 @@ final class CauceStore {
         let allTask = Task { () -> Void in
             await self.load(.all, force: force)
         }
+        let systemTask = Task { () -> Void in
+            await self.loadSystemInfo(force: force)
+        }
         let healthTask = Task { await self.healthStatus(baseURL: baseURL) }
         _ = await todayTask.value
         _ = await rangeTask.value
         _ = await allTask.value
+        _ = await systemTask.value
         let status = await healthTask.value
         guard !Task.isCancelled, phase == .main, !isDemo, generation == connectionGeneration else { return }
         applyCycleStatus(status)
+    }
+
+    // MARK: - System observability
+
+    /// Loads `GET /api/system` (or the bundled demo fixture). Never throws: failures keep the
+    /// previous payload and are reported through `systemError`. Triggers: `connect`, `refreshAll`,
+    /// the periodic poll, entering the Sistema tab (`.task`) and pull-to-refresh.
+    func loadSystemInfo(force: Bool = false) async {
+        guard phase == .main else { return }
+        if systemLoading { return }
+        if !force, systemInfo != nil { return }
+
+        let generation = connectionGeneration
+        systemLoading = true
+        defer {
+            // Only clear our own marker: if the source changed, a newer request owns this flag.
+            if generation == connectionGeneration {
+                systemLoading = false
+            }
+        }
+
+        if isDemo {
+            guard phase == .main, isDemo, generation == connectionGeneration else { return }
+            applyDemoSystemInfo()
+            return
+        }
+
+        guard let baseURL = normalizedServerURL else {
+            guard phase == .main, !isDemo, generation == connectionGeneration else { return }
+            systemError = "Configura la dirección del bridge para ver el estado del servidor."
+            return
+        }
+
+        do {
+            let info = try await CauceAPI.fetchSystemInfo(baseURL: baseURL, token: authToken)
+            // Drop late responses from a previous source or after returning to onboarding.
+            guard phase == .main, !isDemo, generation == connectionGeneration else { return }
+            systemInfo = info
+            systemError = nil
+            systemUpdatedAt = Date()
+        } catch is CancellationError {
+            return
+        } catch {
+            guard phase == .main, !isDemo, generation == connectionGeneration else { return }
+            systemError = Self.friendlyMessage(for: error)
+        }
+    }
+
+    private func resetSystemState() {
+        systemInfo = nil
+        systemError = nil
+        systemLoading = false
+        systemUpdatedAt = nil
+    }
+
+    private func applyDemoSystemInfo() {
+        systemInfo = DemoData.demoSystemInfo
+        systemError = nil
+        systemLoading = false
+        systemUpdatedAt = Date()
     }
 
     // MARK: - Session detail
@@ -476,6 +553,7 @@ final class CauceStore {
         errors.removeAll()
         loadingRanges.removeAll()
         lastSyncAt = nil
+        resetSystemState()
         connectionStatus = .unknown
         selectedTab = .home
         searchQuery = ""
@@ -484,7 +562,7 @@ final class CauceStore {
     // MARK: - Polling
 
     /// Cancellable auto-refresh loop. Wakes every `refreshSeconds` (or 60 s when manual) and
-    /// refreshes `.today` plus the insights range only while live in the main UI.
+    /// refreshes `.today`, the insights range and system status only while live in the main UI.
     func startPolling() async {
         while !Task.isCancelled {
             let seconds = refreshSeconds > 0 ? refreshSeconds : 60
@@ -513,9 +591,13 @@ final class CauceStore {
                 await self.load(range, force: true)
             }
         }
+        let systemTask = Task { () -> Void in
+            await self.loadSystemInfo(force: true)
+        }
         let healthTask = Task { await self.healthStatus(baseURL: baseURL) }
         _ = await todayTask.value
         _ = await rangeTask.value
+        _ = await systemTask.value
         let status = await healthTask.value
         guard !Task.isCancelled, phase == .main, !isDemo, generation == connectionGeneration else { return }
         applyCycleStatus(status)
@@ -538,6 +620,7 @@ final class CauceStore {
         }
         connectionStatus = .demo
         lastSyncAt = Date()
+        applyDemoSystemInfo()
     }
 
     // MARK: - Live cache (Application Support/Cauce/cache)

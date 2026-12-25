@@ -1,4 +1,4 @@
-import type { HealthResponse, RangeKey, SessionDetail, Snapshot } from '../types';
+import type { HealthResponse, RangeKey, SessionDetail, Snapshot, SystemInfo } from '../types';
 
 export const GENERIC_CONNECTION_ERROR =
   'No se pudo conectar con el bridge. Comprueba que esté encendido y en la misma red.';
@@ -157,6 +157,55 @@ export async function fetchSnapshot(
   const path = `/api/snapshot?range=${encodeURIComponent(range)}&tz=${encodeURIComponent(timezone)}&limit=200`;
   const res = await request<unknown>(baseUrl, path, token, 20_000);
   if (!isSnapshot(res)) throw new Error('El bridge devolvió una respuesta inesperada.');
+  return res;
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** Minimal structural guard for `GET /api/system` (schemaVersion 1). */
+export function isSystemInfo(value: unknown): value is SystemInfo {
+  if (!value || typeof value !== 'object') return false;
+  const s = value as Partial<SystemInfo>;
+  return (
+    s.schemaVersion === 1 &&
+    isFiniteNumber(s.generatedAt) &&
+    !!s.source &&
+    typeof s.source.kind === 'string' &&
+    !!s.host &&
+    typeof s.host.hostname === 'string' &&
+    typeof s.host.kernel === 'string' &&
+    !!s.uptime &&
+    isFiniteNumber(s.uptime.seconds) &&
+    isFiniteNumber(s.uptime.bootedAt) &&
+    !!s.cpu &&
+    typeof s.cpu.available === 'boolean' &&
+    Array.isArray(s.cpu.perCore) &&
+    Array.isArray(s.cpu.loadAverage) &&
+    s.cpu.loadAverage.length >= 3 &&
+    s.cpu.loadAverage.every(isFiniteNumber) &&
+    !!s.memory &&
+    typeof s.memory.available === 'boolean' &&
+    isFiniteNumber(s.memory.totalBytes) &&
+    !!s.storage &&
+    Array.isArray(s.storage.items) &&
+    !!s.network &&
+    Array.isArray(s.network.interfaces) &&
+    Array.isArray(s.network.listeningPorts) &&
+    !!s.services &&
+    Array.isArray(s.services.items) &&
+    !!s.processes &&
+    Array.isArray(s.processes.top) &&
+    !!s.bridge &&
+    isFiniteNumber(s.bridge.pid) &&
+    typeof s.bridge.version === 'string'
+  );
+}
+
+export async function fetchSystemInfo(baseUrl: string, token?: string): Promise<SystemInfo> {
+  const res = await request<unknown>(baseUrl, '/api/system', token, 12_000);
+  if (!isSystemInfo(res)) throw new Error('El bridge devolvió una respuesta inesperada.');
   return res;
 }
 

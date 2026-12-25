@@ -221,6 +221,12 @@ export function fmtDateLong(ms, tz) {
   return `${WEEKDAYS_LONG[weekdayIndex(ms, tz)]}, ${p.day} ${MONTHS_SHORT[p.month - 1]}`;
 }
 
+export function fmtDateTimeLong(ms, tz) {
+  if (ms == null) return '—';
+  const p = tzParts(ms, tz);
+  return `${WEEKDAYS_LONG[weekdayIndex(ms, tz)]}, ${p.day} ${MONTHS_SHORT[p.month - 1]} ${p.year} · ${fmtTime(ms, tz)}`;
+}
+
 export function fmtDateTime(ms, tz) {
   if (ms == null) return '—';
   return `${fmtDayMonth(ms, tz)} · ${fmtTime(ms, tz)}`;

@@ -12,6 +12,7 @@ export const TAB_ITEMS: { key: TabKey; label: string; icon: IconName; activeIcon
   { key: 'home', label: 'Ahora', icon: 'water-outline', activeIcon: 'water' },
   { key: 'sessions', label: 'Sesiones', icon: 'layers-outline', activeIcon: 'layers' },
   { key: 'insights', label: 'Análisis', icon: 'compass-outline', activeIcon: 'compass' },
+  { key: 'system', label: 'Sistema', icon: 'server-outline', activeIcon: 'server' },
   { key: 'settings', label: 'Ajustes', icon: 'options-outline', activeIcon: 'options' },
 ];
 
