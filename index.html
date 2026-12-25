@@ -142,6 +142,10 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2.1"/><path d="M12 1.9v2.1M22.1 12h-2.1M12 22.1V20M1.9 12h2.1" opacity=".72"/></svg>
               Análisis
             </button>
+            <button class="dock-btn" type="button" data-dock="sistema" aria-current="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4.5" width="16" height="6.4" rx="2"/><rect x="4" y="13.1" width="16" height="6.4" rx="2"/><path d="M7.7 7.7h.01M7.7 16.3h.01"/><path d="M11.2 7.7h4.2M11.2 16.3h4.2"/></svg>
+              Sistema
+            </button>
             <button class="dock-btn" type="button" data-dock="ajustes" aria-current="false">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7.2h9.4M18.6 7.2H20M4 16.8h2.4M11.6 16.8H20"/><circle cx="16" cy="7.2" r="2.5"/><circle cx="8" cy="16.8" r="2.5"/></svg>
               Ajustes
@@ -313,12 +317,17 @@
                 <div class="screen-inner" id="analisisContent"></div>
               </section>
 
-              <!-- 5 · Ajustes -->
+              <!-- 5 · Sistema -->
+              <section class="screen" data-screen="sistema" aria-labelledby="sistemaTitle" aria-hidden="true" inert>
+                <div class="screen-inner" id="sistemaContent"></div>
+              </section>
+
+              <!-- 6 · Ajustes -->
               <section class="screen" data-screen="ajustes" aria-labelledby="ajustesTitle" aria-hidden="true" inert>
                 <div class="screen-inner" id="ajustesContent"></div>
               </section>
 
-              <!-- 6 · Sesión (detail) -->
+              <!-- 7 · Sesión (detail) -->
               <section class="screen screen-sesion" data-screen="sesion" aria-labelledby="sesionHeaderTitle" aria-hidden="true" inert>
                 <header class="detail-header">
                   <button class="icon-btn" type="button" data-action="detail-back" aria-label="Volver a la pantalla anterior">
@@ -344,6 +353,10 @@
               <button class="tab" type="button" data-tab="analisis" aria-current="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2.1"/><path d="M12 1.9v2.1M22.1 12h-2.1M12 22.1V20M1.9 12h2.1" opacity=".72"/></svg>
                 <span>Análisis</span>
+              </button>
+              <button class="tab" type="button" data-tab="sistema" aria-current="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4.5" width="16" height="6.4" rx="2"/><rect x="4" y="13.1" width="16" height="6.4" rx="2"/><path d="M7.7 7.7h.01M7.7 16.3h.01"/><path d="M11.2 7.7h4.2M11.2 16.3h4.2"/></svg>
+                <span>Sistema</span>
               </button>
               <button class="tab" type="button" data-tab="ajustes" aria-current="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7.2h9.4M18.6 7.2H20M4 16.8h2.4M11.6 16.8H20"/><circle cx="16" cy="7.2" r="2.5"/><circle cx="8" cy="16.8" r="2.5"/></svg>

@@ -17,6 +17,7 @@ import {
   fmtDayMonth,
   fmtDateLong,
   fmtDateTime,
+  fmtDateTimeLong,
   fmtMonthName,
   fmtRangeSpan,
   fmtCount,
@@ -37,12 +38,24 @@ import {
 import {
   loadSnapshot,
   loadSessionDetail,
+  loadSystem,
   cachedDetail,
   pingBridge,
   probeSameOriginBridge,
   normalizeBaseUrl,
   TZ,
 } from './data.js';
+import {
+  fmtBytes,
+  fmtSpeedMHz,
+  fmtUptime,
+  fmtUptimeCompact,
+  serviceState,
+  interfaceState,
+  sortServices,
+  topProcesses,
+  usageTone,
+} from './system.js';
 import {
   motion,
   createFlowRibbon,
@@ -68,6 +81,7 @@ const screenEls = {
   ahora: document.querySelector('.screen[data-screen="ahora"]'),
   sesiones: document.querySelector('.screen[data-screen="sesiones"]'),
   analisis: document.querySelector('.screen[data-screen="analisis"]'),
+  sistema: document.querySelector('.screen[data-screen="sistema"]'),
   ajustes: document.querySelector('.screen[data-screen="ajustes"]'),
   sesion: document.querySelector('.screen[data-screen="sesion"]'),
 };
@@ -103,8 +117,8 @@ function clampGoal(n) {
 
 const RANGES = ['today', '7d', '30d', 'all'];
 const RANGE_LABELS = { today: 'Hoy', '7d': '7 días', '30d': '30 días', all: 'Todo' };
-const TABS = ['ahora', 'sesiones', 'analisis', 'ajustes'];
-const ALL_SCREENS = ['inicio', 'ahora', 'sesiones', 'analisis', 'ajustes', 'sesion'];
+const TABS = ['ahora', 'sesiones', 'analisis', 'sistema', 'ajustes'];
+const ALL_SCREENS = ['inicio', 'ahora', 'sesiones', 'analisis', 'sistema', 'ajustes', 'sesion'];
 const ANIMATION_CLASSES = [
   'animate-fade-in',
   'animate-fade-out',
@@ -152,6 +166,8 @@ const state = {
   detail: { id: null, origin: 'ahora', originScroll: 0, detail: null, loading: false, error: null, modeKey: null },
   ahoraRefreshing: false,
   ahoraDemoStamp: null,
+  sistemaRefreshing: false,
+  sistemaDemoStamp: null,
   settingsBusy: null,
   settingsNote: null,
   sheet: { open: false, context: 'onboarding', busy: false },
@@ -162,6 +178,7 @@ const state = {
 const dataState = {
   ahora: { modeKey: null, snapshot: null, loading: false, error: null, rendered: false },
   sesiones: { modeKey: null, snapshot: null, loading: false, error: null, rendered: false },
+  sistema: { modeKey: null, snapshot: null, loading: false, error: null, rendered: false, updatedAt: null },
   analisis: {
     modeKey: null,
     range: state.analisisRange,
@@ -176,6 +193,7 @@ const dataState = {
 };
 
 let analisisReqToken = 0;
+let sistemaReqToken = 0;
 let screenTimer = null;
 let autoRefreshTimer = null;
 let sheetTrigger = null;
@@ -269,6 +287,7 @@ const ERROR_FALLBACK = {
   ahora: 'No se pudieron cargar los datos de ejemplo. Comprueba tu conexión y vuelve a intentarlo.',
   sesiones: 'No se pudieron cargar las sesiones. Comprueba tu conexión y vuelve a intentarlo.',
   analisis: 'No se pudo cargar el análisis. Comprueba tu conexión y vuelve a intentarlo.',
+  sistema: 'No se pudieron cargar los datos del sistema. Comprueba tu conexión y vuelve a intentarlo.',
   detalle: 'No se pudo cargar la sesión. Comprueba tu conexión y vuelve a intentarlo.',
   actualizar: 'No se pudieron actualizar los datos. Comprueba tu conexión y vuelve a intentarlo.',
 };
@@ -603,6 +622,10 @@ function ensureScreenData(next) {
   }
   if (next === 'analisis') {
     ensureAnalisis();
+    return;
+  }
+  if (next === 'sistema') {
+    ensureSistema();
   }
 }
 
@@ -619,6 +642,7 @@ function invalidateAllData({ keepAhoraSnapshot = null } = {}) {
     rendered: false,
   };
   dataState.sesiones = { modeKey: null, snapshot: null, loading: false, error: null, rendered: false };
+  dataState.sistema = { modeKey: null, snapshot: null, loading: false, error: null, rendered: false, updatedAt: null };
   dataState.analisis = {
     modeKey: null,
     range: state.analisisRange,
@@ -633,7 +657,10 @@ function invalidateAllData({ keepAhoraSnapshot = null } = {}) {
   state.detail = { id: null, origin: state.detail.origin || 'ahora', originScroll: 0, detail: null, loading: false, error: null, modeKey: null };
   state.settingsNote = null;
   state.ahoraDemoStamp = null;
+  state.sistemaDemoStamp = null;
+  state.sistemaRefreshing = false;
   analisisReqToken += 1;
+  sistemaReqToken += 1;
   state.analisisScrollHold = null;
   if (charts.tide) {
     charts.tide.destroy();
@@ -2544,6 +2571,716 @@ function sweepFrom(values) {
 }
 
 /* ============================================================
+   SISTEMA
+   ============================================================ */
+
+function sistemaHeaderHTML(subtitle, { refreshing = false } = {}) {
+  return `
+    <header class="large-header system-header">
+      <div>
+        <div class="title-row"><h2 class="large-title" id="sistemaTitle">Sistema</h2>${demoPillHTML()}</div>
+        <p class="header-sub">${esc(subtitle)}</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn system-refresh${refreshing ? ' is-spinning' : ''}" type="button" data-action="refresh-sistema" aria-label="${refreshing ? 'Actualizando datos del sistema' : 'Actualizar datos del sistema'}" ${refreshing ? 'disabled aria-busy="true"' : ''}>
+          ${icon('refresh', 19)}
+        </button>
+      </div>
+    </header>`;
+}
+
+function systemNum(value, fallback = 0) {
+  if (value == null) return fallback;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : fallback;
+}
+
+function systemFraction(value) {
+  if (value == null) return 0;
+  const num = Number(value);
+  return Number.isFinite(num) ? clamp(num, 0, 1) : 0;
+}
+
+function systemStoredPct(info) {
+  if (info && info.usedPct != null && Number.isFinite(Number(info.usedPct))) {
+    return clamp(Number(info.usedPct), 0, 1);
+  }
+  const total = systemNum(info?.totalBytes, 0);
+  const used = systemNum(info?.usedBytes, 0);
+  return total > 0 ? clamp(used / total, 0, 1) : 0;
+}
+
+function systemBarHTML({ fraction = 0, label = '', tone = '', cls = '', animated = false, hidden = false }) {
+  const frac = systemFraction(fraction);
+  const width = (Math.round(frac * 1000) / 10).toFixed(1).replace(/\.0$/, '');
+  const classes = `system-bar${cls ? ` ${cls}` : ''}${tone ? ` is-${tone}` : ''}`;
+  const fill = `<span class="system-bar-fill${animated ? ' animate' : ''}" style="width:${width}%"></span>`;
+  if (hidden) return `<div class="${classes}" aria-hidden="true">${fill}</div>`;
+  return `<div class="${classes}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(frac * 100)}" aria-label="${esc(label)}">${fill}</div>`;
+}
+
+function systemUnavailableHTML(message) {
+  return `<div class="system-unavailable" role="status">${icon('info', 15)}<span>${esc(message)}</span></div>`;
+}
+
+function systemHeroHTML(payload) {
+  const host = payload.host || {};
+  const uptime = payload.uptime || {};
+  const up = fmtUptime(uptime.seconds);
+  const tz = host.timezone || TZ;
+  const generatedAt = systemNum(payload.generatedAt, NaN);
+  const bootedAt =
+    uptime.bootedAt != null && Number.isFinite(Number(uptime.bootedAt))
+      ? Number(uptime.bootedAt)
+      : Number.isFinite(generatedAt)
+        ? generatedAt - systemNum(uptime.seconds, 0) * 1000
+        : null;
+  const bootText = bootedAt != null ? fmtDateTimeLong(bootedAt, tz) : '—';
+  const hostname = host.hostname || 'host';
+  const hw = [host.hardwareVendor, host.hardwareModel].filter(Boolean).join(' · ');
+  const facts = [
+    ['Sistema', host.distro || host.platform || '—'],
+    ['Kernel', host.kernel || '—'],
+    ['Arquitectura', host.arch || '—'],
+    ['Zona horaria', host.timezone || TZ],
+  ];
+  return `
+    <section class="panel system-hero glass" aria-labelledby="systemUptimeLabel">
+      <div class="system-hero-top">
+        <span class="system-eyebrow" id="systemUptimeLabel">Tiempo encendida</span>
+        <span class="system-host-chip" title="${esc(hostname)}">${icon('server', 13)}<span class="system-host-name">${esc(hostname)}</span></span>
+      </div>
+      <div class="system-uptime">
+        <span class="system-uptime-num num">${esc(up.big)}</span>
+        <span class="system-uptime-unit">${esc(up.unit)}</span>
+      </div>
+      <p class="system-uptime-sub num">
+        ${up.detail ? `<span>${esc(up.detail)}</span><span class="system-sep" aria-hidden="true">·</span>` : ''}
+        <span>Arrancada el ${esc(bootText)}</span>
+      </p>
+      ${
+        host.rebootRequired
+          ? `<div class="system-alert" role="status">${icon('alert', 15)}<span>Reinicio pendiente · hay actualizaciones que requieren reiniciar la VM.</span></div>`
+          : ''
+      }
+      <dl class="system-facts">
+        ${facts
+          .map(
+            ([label, value]) =>
+              `<div class="system-fact"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`,
+          )
+          .join('')}
+        ${hw ? `<div class="system-fact wide"><dt>Hardware</dt><dd>${esc(hw)}</dd></div>` : ''}
+      </dl>
+    </section>`;
+}
+
+function systemCpuHTML(payload) {
+  const cpu = payload.cpu || {};
+  if (cpu.available === false) {
+    return `
+      <section class="panel system-panel glass" aria-labelledby="systemCpuTitle">
+        <div class="panel-head-row"><h3 class="panel-title" id="systemCpuTitle">CPU y carga</h3></div>
+        ${systemUnavailableHTML('No se pudo leer la CPU de este sistema.')}
+      </section>`;
+  }
+  const cores = Array.isArray(cpu.perCore) ? cpu.perCore : [];
+  const coreCount = systemNum(cpu.cores, 0) > 0 ? systemNum(cpu.cores, 0) : cores.length;
+  const usage = cpu.usage != null && Number.isFinite(Number(cpu.usage)) ? clamp(Number(cpu.usage), 0, 1) : null;
+  const tone = usageTone(usage);
+  const temp = cpu.temperatureC != null && Number.isFinite(Number(cpu.temperatureC)) ? Number(cpu.temperatureC) : null;
+  const load = [0, 1, 2].map((i) => (Array.isArray(cpu.loadAverage) ? cpu.loadAverage[i] : null));
+  const speedText = cpu.speedMHz != null && Number.isFinite(Number(cpu.speedMHz)) ? fmtSpeedMHz(cpu.speedMHz) : null;
+  const coreRows = cores
+    .map((value, index) => {
+      const frac = systemFraction(value);
+      return `
+        <div class="system-core">
+          <div class="system-core-head">
+            <span class="system-core-name">N${index + 1}</span>
+            <span class="system-core-val num">${fmtPct(frac, 0)}</span>
+          </div>
+          ${systemBarHTML({
+            fraction: frac,
+            tone: usageTone(frac),
+            cls: 'system-bar-sm',
+            label: `Núcleo ${index + 1}: ${fmtPct(frac, 0)}`,
+            animated: true,
+          })}
+        </div>`;
+    })
+    .join('');
+  return `
+    <section class="panel system-panel glass" aria-labelledby="systemCpuTitle">
+      <div class="panel-head-row">
+        <h3 class="panel-title" id="systemCpuTitle">CPU y carga</h3>
+        <span class="panel-caption num">${coreCount > 0 ? fmtCount(coreCount, 'núcleo', 'núcleos') : 'CPU'}</span>
+      </div>
+      <div class="system-metric-head">
+        <div class="system-metric-main">
+          <span class="system-metric-value num">${usage == null ? '—' : fmtPct(usage, 1)}</span>
+          <span class="system-metric-sub">${usage == null ? 'Uso no disponible' : 'Uso medio muestreado'}</span>
+        </div>
+        ${
+          temp != null
+            ? `<div class="system-metric-side"><span class="system-badge">${icon('thermo', 13)}${fmtDec(temp, 1)} °C</span></div>`
+            : ''
+        }
+      </div>
+      ${
+        usage == null
+          ? ''
+          : systemBarHTML({
+              fraction: usage,
+              tone,
+              cls: 'system-bar-lg cpu',
+              label: `Uso de CPU: ${fmtPct(usage, 1)}`,
+              animated: true,
+            })
+      }
+      <div class="system-load">
+        <span class="system-sub-label">Carga media</span>
+        <div class="system-load-grid" role="list" aria-label="Carga media de 1, 5 y 15 minutos">
+          ${[['1 min', load[0]], ['5 min', load[1]], ['15 min', load[2]]]
+            .map(
+              ([label, value]) =>
+                `<div class="system-load-item" role="listitem"><span class="system-load-value num">${fmtDec(value, 2)}</span><span class="system-load-key">${label}</span></div>`,
+            )
+            .join('')}
+        </div>
+      </div>
+      ${
+        cores.length
+          ? `<div class="system-cores-wrap">
+              <div class="system-cores-head">
+                <span class="system-sub-label">Por núcleo</span>
+                <span class="system-core-count num">${fmtCount(cores.length, 'núcleo', 'núcleos')}</span>
+              </div>
+              <div class="system-cores">${coreRows}</div>
+            </div>`
+          : ''
+      }
+      ${
+        cpu.model || speedText
+          ? `<p class="system-model-line">
+              ${cpu.model ? `<span class="system-model-name">${esc(cpu.model)}</span>` : ''}
+              ${speedText ? `<span class="system-model-speed num">${esc(speedText)}</span>` : ''}
+            </p>`
+          : ''
+      }
+    </section>`;
+}
+
+function systemMemoryHTML(payload) {
+  const mem = payload.memory || {};
+  if (mem.available === false) {
+    return `
+      <section class="panel system-panel glass" aria-labelledby="systemMemTitle">
+        <div class="panel-head-row"><h3 class="panel-title" id="systemMemTitle">Memoria</h3></div>
+        ${systemUnavailableHTML('No se pudo leer la memoria de este sistema.')}
+      </section>`;
+  }
+  const total = systemNum(mem.totalBytes, 0);
+  const used = systemNum(mem.usedBytes, 0);
+  const available = systemNum(mem.availableBytes, 0);
+  const pct = systemStoredPct(mem);
+  const swapTotal = systemNum(mem.swapTotalBytes, 0);
+  const swapUsed = systemNum(mem.swapUsedBytes, 0);
+  const swapPct =
+    mem.swapUsedPct != null && Number.isFinite(Number(mem.swapUsedPct))
+      ? clamp(Number(mem.swapUsedPct), 0, 1)
+      : swapTotal > 0
+        ? clamp(swapUsed / swapTotal, 0, 1)
+        : 0;
+  const miniItems = [
+    ['Disponible', fmtBytes(mem.availableBytes)],
+    ['Libre', fmtBytes(mem.freeBytes)],
+    ['Caché', fmtBytes(mem.cachedBytes)],
+    ['Buffers', fmtBytes(mem.buffersBytes)],
+  ];
+  return `
+    <section class="panel system-panel glass" aria-labelledby="systemMemTitle">
+      <div class="panel-head-row">
+        <h3 class="panel-title" id="systemMemTitle">Memoria</h3>
+        <span class="panel-caption">RAM</span>
+      </div>
+      <div class="system-metric-head">
+        <div class="system-metric-main">
+          <span class="system-metric-value num">${fmtPct(pct, 1)}</span>
+          <span class="system-metric-sub num">${fmtBytes(used)} de ${fmtBytes(total)} usados</span>
+        </div>
+        <div class="system-metric-side"><span class="system-badge num">${fmtBytes(available)} disp.</span></div>
+      </div>
+      ${systemBarHTML({
+        fraction: pct,
+        tone: usageTone(pct),
+        cls: 'mem',
+        label: `Memoria usada: ${fmtPct(pct, 1)} (${fmtBytes(used)} de ${fmtBytes(total)})`,
+        animated: true,
+      })}
+      <dl class="system-mini-grid">
+        ${miniItems
+          .map(
+            ([label, value]) =>
+              `<div class="system-mini-item"><dt>${esc(label)}</dt><dd class="num">${esc(value)}</dd></div>`,
+          )
+          .join('')}
+      </dl>
+      ${
+        swapTotal > 0
+          ? `<div class="system-swap">
+              <div class="system-swap-head">
+                <span class="system-sub-label">Swap</span>
+                <span class="system-swap-meta num">${fmtBytes(swapUsed)} de ${fmtBytes(swapTotal)} · ${fmtPct(swapPct, 1)}</span>
+              </div>
+              ${systemBarHTML({
+                fraction: swapPct,
+                tone: usageTone(swapPct),
+                cls: 'system-bar-sm swap',
+                label: `Swap usada: ${fmtPct(swapPct, 1)}`,
+                animated: true,
+              })}
+            </div>`
+          : '<p class="system-note">Sin swap configurada.</p>'
+      }
+    </section>`;
+}
+
+function systemStorageHTML(payload) {
+  const storage = payload.storage || {};
+  if (storage.available === false) {
+    return `
+      <section class="panel system-panel glass" aria-labelledby="systemStorageTitle">
+        <div class="panel-head-row"><h3 class="panel-title" id="systemStorageTitle">Almacenamiento</h3></div>
+        ${systemUnavailableHTML('No se pudo leer el almacenamiento de la VM.')}
+      </section>`;
+  }
+  const items = Array.isArray(storage.items) ? storage.items.filter((item) => item && typeof item === 'object') : [];
+  const rows = items
+    .map((item) => {
+      const pct = systemStoredPct(item);
+      const mount = item.mount || '—';
+      const sub = [item.device, item.filesystem].filter(Boolean).join(' · ');
+      return `
+        <div class="system-disk">
+          <div class="system-disk-head">
+            <span class="system-disk-mount">${esc(mount)}</span>
+            <span class="system-disk-pct num">${fmtPct(pct, 1)}</span>
+          </div>
+          ${systemBarHTML({
+            fraction: pct,
+            tone: usageTone(pct),
+            cls: 'storage',
+            label: `Uso de ${mount}: ${fmtPct(pct, 1)}`,
+            animated: true,
+          })}
+          <div class="system-disk-meta num">
+            <span>${fmtBytes(item.usedBytes)} de ${fmtBytes(item.totalBytes)}</span>
+            <span>${fmtBytes(item.availableBytes)} libres</span>
+          </div>
+          ${sub ? `<div class="system-disk-sub">${esc(sub)}</div>` : ''}
+        </div>`;
+    })
+    .join('');
+  return `
+    <section class="panel system-panel glass" aria-labelledby="systemStorageTitle">
+      <div class="panel-head-row">
+        <h3 class="panel-title" id="systemStorageTitle">Almacenamiento</h3>
+        <span class="panel-caption num">${items.length ? fmtCount(items.length, 'punto de montaje', 'puntos de montaje') : 'Sin datos'}</span>
+      </div>
+      ${rows || '<p class="system-empty-line">Sin sistemas de archivos disponibles.</p>'}
+    </section>`;
+}
+
+function systemNetworkHTML(payload) {
+  const net = payload.network || {};
+  if (net.available === false) {
+    return `
+      <section class="panel system-panel glass" aria-labelledby="systemNetTitle">
+        <div class="panel-head-row"><h3 class="panel-title" id="systemNetTitle">Red</h3></div>
+        ${systemUnavailableHTML('No se pudo leer la red de la VM.')}
+      </section>`;
+  }
+  const interfaces = Array.isArray(net.interfaces) ? net.interfaces.filter((item) => item && typeof item === 'object') : [];
+  const ports = Array.isArray(net.listeningPorts)
+    ? [...new Set(net.listeningPorts.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 65535))].sort((a, b) => a - b)
+    : [];
+  const ifRows = interfaces
+    .map((iface) => {
+      const state = interfaceState(iface.state);
+      const addresses = Array.isArray(iface.addresses) ? iface.addresses.filter(Boolean) : [];
+      return `
+        <div class="system-net-if">
+          <div class="system-net-head">
+            <span class="system-net-name">${esc(iface.name || 'interfaz')}</span>
+            <span class="system-state-pill ${state.tone}"><span class="system-state-dot ${state.tone}" aria-hidden="true"></span>${esc(state.label)}</span>
+          </div>
+          ${
+            addresses.length
+              ? `<div class="system-net-addrs">${addresses.map((addr) => `<span class="system-addr-chip num">${esc(addr)}</span>`).join('')}</div>`
+              : '<span class="system-net-addrs system-empty-line">Sin direcciones</span>'
+          }
+          <div class="system-net-rates num">
+            <span class="system-net-rate"><span class="system-rate-key">RX</span>${fmtBytes(iface.rxBytes)}</span>
+            <span class="system-net-rate"><span class="system-rate-key">TX</span>${fmtBytes(iface.txBytes)}</span>
+          </div>
+        </div>`;
+    })
+    .join('');
+  return `
+    <section class="panel system-panel glass" aria-labelledby="systemNetTitle">
+      <div class="panel-head-row">
+        <h3 class="panel-title" id="systemNetTitle">Red</h3>
+        <span class="panel-caption num">${interfaces.length ? fmtCount(interfaces.length, 'interfaz', 'interfaces') : 'Sin datos'}</span>
+      </div>
+      ${ifRows ? `<div class="system-net-list">${ifRows}</div>` : '<p class="system-empty-line">Sin interfaces de red disponibles.</p>'}
+      <div class="system-ports-block">
+        <span class="system-sub-label">Puertos a la escucha</span>
+        ${
+          ports.length
+            ? `<div class="system-ports">${ports.map((port) => `<span class="system-port-chip num">${port}</span>`).join('')}</div>`
+            : '<span class="system-empty-line">Sin puertos TCP en escucha.</span>'
+        }
+      </div>
+    </section>`;
+}
+
+function systemServicesHTML(payload) {
+  const services = payload.services || {};
+  if (services.available === false) {
+    return `
+      <section class="panel system-panel glass" aria-labelledby="systemServicesTitle">
+        <div class="panel-head-row"><h3 class="panel-title" id="systemServicesTitle">Servicios</h3><span class="panel-caption">systemd</span></div>
+        ${systemUnavailableHTML('Los servicios systemd no están disponibles en este host.')}
+      </section>`;
+  }
+  const items = sortServices(services.items);
+  const failedInItems = items.filter((item) => serviceState(item.active, item.sub).tone === 'danger').length;
+  const runningInItems = items.filter((item) => serviceState(item.active, item.sub).tone === 'ok').length;
+  const failed =
+    services.failed != null && Number.isFinite(Number(services.failed))
+      ? Math.max(0, Math.round(Number(services.failed)))
+      : failedInItems;
+  const running =
+    services.running != null && Number.isFinite(Number(services.running))
+      ? Math.max(0, Math.round(Number(services.running)))
+      : runningInItems;
+  const rows = items
+    .map((item) => {
+      const state = serviceState(item.active, item.sub);
+      const name = item.name || 'unidad';
+      return `
+        <li class="system-service ${state.tone}" title="${esc(`${name} · ${item.active || '—'}/${item.sub || '—'}`)}">
+          <span class="system-state-dot ${state.tone}" aria-hidden="true"></span>
+          <span class="system-service-name">${esc(name)}</span>
+          <span class="system-service-state">${esc(state.label)}</span>
+        </li>`;
+    })
+    .join('');
+  return `
+    <section class="panel system-panel glass" aria-labelledby="systemServicesTitle">
+      <div class="panel-head-row">
+        <h3 class="panel-title" id="systemServicesTitle">Servicios</h3>
+        <span class="panel-caption">systemd</span>
+      </div>
+      <div class="system-counters">
+        <div class="system-counter ${running > 0 ? 'ok' : 'muted'}">
+          <span class="system-counter-value num">${fmtInt(running)}</span>
+          <span class="system-counter-label">${running === 1 ? 'activo' : 'activos'}</span>
+        </div>
+        <div class="system-counter ${failed > 0 ? 'danger' : 'muted'}">
+          <span class="system-counter-value num">${fmtInt(failed)}</span>
+          <span class="system-counter-label">${failed === 1 ? 'fallido' : 'fallidos'}</span>
+        </div>
+      </div>
+      ${rows ? `<ul class="system-service-list">${rows}</ul>` : '<p class="system-empty-line">Sin unidades supervisadas.</p>'}
+    </section>`;
+}
+
+function systemProcessesHTML(payload) {
+  const proc = payload.processes || {};
+  if (proc.available === false) {
+    return `
+      <section class="panel system-panel glass" aria-labelledby="systemProcTitle">
+        <div class="panel-head-row"><h3 class="panel-title" id="systemProcTitle">Procesos</h3></div>
+        ${systemUnavailableHTML('No se pudo leer la lista de procesos de la VM.')}
+      </section>`;
+  }
+  const top = topProcesses(proc.top, 5);
+  const total =
+    proc.total != null && Number.isFinite(Number(proc.total)) ? Math.max(0, Math.round(Number(proc.total))) : top.length;
+  const maxRss = Math.max(0, ...top.map((item) => systemNum(item.rssBytes, 0)));
+  const rows = top
+    .map((item) => {
+      const frac = maxRss > 0 ? clamp(systemNum(item.rssBytes, 0) / maxRss, 0, 1) : 0;
+      const name = item.name || 'proceso';
+      return `
+        <div class="system-process">
+          <div class="system-process-head">
+            <span class="system-process-name" title="${esc(name)}">${esc(name)}</span>
+            <span class="system-process-pid num">PID ${esc(item.pid ?? '—')}</span>
+            <span class="system-process-rss num">${fmtBytes(item.rssBytes)}</span>
+          </div>
+          ${systemBarHTML({ fraction: frac, cls: 'system-bar-xs proc', hidden: true, animated: true })}
+        </div>`;
+    })
+    .join('');
+  return `
+    <section class="panel system-panel glass" aria-labelledby="systemProcTitle">
+      <div class="panel-head-row">
+        <h3 class="panel-title" id="systemProcTitle">Procesos</h3>
+        <span class="panel-caption num">${fmtCount(total, 'proceso', 'procesos')}${top.length ? ` · top ${top.length} por RSS` : ''}</span>
+      </div>
+      ${rows ? `<div class="system-process-list">${rows}</div>` : '<p class="system-empty-line">Sin procesos visibles.</p>'}
+    </section>`;
+}
+
+function systemBridgeHTML(payload) {
+  const bridge = payload.bridge || {};
+  const tokenProtected = bridge.tokenProtected === true;
+  const facts = [
+    ['PID', esc(bridge.pid ?? '—')],
+    ['Versión', esc(bridge.version || '—')],
+    ['Node', esc(bridge.nodeVersion || '—')],
+    ['Uptime', esc(fmtUptimeCompact(bridge.uptimeSeconds))],
+    ['Memoria RSS', esc(fmtBytes(bridge.rssBytes))],
+  ];
+  return `
+    <section class="panel system-panel glass" aria-labelledby="systemBridgeTitle">
+      <div class="panel-head-row">
+        <h3 class="panel-title" id="systemBridgeTitle">Bridge</h3>
+        <span class="panel-caption">Cauce Bridge</span>
+      </div>
+      <dl class="system-bridge">
+        ${facts
+          .map(
+            ([label, value]) =>
+              `<div class="system-bridge-item"><dt>${esc(label)}</dt><dd class="num">${value}</dd></div>`,
+          )
+          .join('')}
+        <div class="system-bridge-item">
+          <dt>Token protegido</dt>
+          <dd class="${tokenProtected ? 'ok' : 'warn'}">${tokenProtected ? `${icon('lock', 13)}<span>Sí</span>` : '<span>No</span>'}</dd>
+        </div>
+      </dl>
+    </section>`;
+}
+
+function sistemaSkeletonHTML() {
+  return `
+    ${sistemaHeaderHTML('Cargando datos…', { refreshing: true })}
+    <div class="panel skeleton-panel glass" aria-hidden="true">
+      <div class="skeleton skeleton-line w40"></div>
+      <div class="skeleton skeleton-line tall w65" style="height:54px"></div>
+      <div class="skeleton skeleton-line w80"></div>
+      <div class="skeleton skeleton-line w65"></div>
+    </div>
+    ${[1, 2, 3]
+      .map(
+        () => `
+      <div class="panel skeleton-panel glass" aria-hidden="true">
+        <div class="skeleton skeleton-line w40"></div>
+        <div class="skeleton skeleton-block" style="height:96px"></div>
+      </div>`,
+      )
+      .join('')}`;
+}
+
+function renderSistema() {
+  const ds = dataState.sistema;
+  const content = document.getElementById('sistemaContent');
+  const scroller = screenEls.sistema;
+  const scroll = scroller?.scrollTop || 0;
+  const refreshing = state.sistemaRefreshing || ds.loading;
+
+  if (!ds.snapshot) {
+    if (ds.error) {
+      content.innerHTML = `
+        ${sistemaHeaderHTML('Sin datos disponibles', { refreshing: false })}
+        ${errorPanelHTML({
+          title: 'No se pudieron cargar los datos del sistema',
+          text: ds.error,
+          actions: screenErrorActions('sistema'),
+        })}`;
+    } else {
+      content.innerHTML = sistemaSkeletonHTML();
+    }
+    ds.rendered = true;
+    if (scroller) scroller.scrollTop = scroll;
+    return;
+  }
+
+  const payload = ds.snapshot;
+  const host = payload.host || {};
+  const offline = !!ds.error;
+  const subtitle = `Tu VM en vivo${host.hostname ? ` · ${host.hostname}` : ''}`;
+  const generatedAt = systemNum(payload.generatedAt, Date.now());
+  let footText;
+  if (offline) {
+    footText =
+      state.mode === 'live'
+        ? `Sin conexión · últimos datos de ${fmtRelative(generatedAt, Date.now())}`
+        : 'Sin conexión · últimos datos de ejemplo';
+  } else if (state.mode === 'demo') {
+    footText = state.sistemaDemoStamp
+      ? 'Actualizado ahora · datos de ejemplo'
+      : 'Datos de ejemplo · observabilidad de la VM';
+  } else {
+    footText = `Actualizado ${fmtRelative(generatedAt, Date.now())} · en vivo${state.latencyMs ? ` · ${state.latencyMs} ms` : ''}`;
+  }
+
+  content.innerHTML = `
+    ${sistemaHeaderHTML(subtitle, { refreshing })}
+    ${
+      offline
+        ? `<div class="offline-strip system-offline" role="status">
+            <span class="offline-dot" aria-hidden="true"></span>
+            <span class="system-offline-text">No se pudo actualizar · ${esc(ds.error)}</span>
+            <button class="btn-soft" type="button" data-action="retry-sistema">Reintentar</button>
+          </div>`
+        : ''
+    }
+    ${systemHeroHTML(payload)}
+    ${systemCpuHTML(payload)}
+    ${systemMemoryHTML(payload)}
+    ${systemStorageHTML(payload)}
+    ${systemNetworkHTML(payload)}
+    ${systemServicesHTML(payload)}
+    ${systemProcessesHTML(payload)}
+    ${systemBridgeHTML(payload)}
+    <p class="data-foot">${esc(footText)}</p>`;
+
+  ds.rendered = true;
+  if (scroller) scroller.scrollTop = scroll;
+}
+
+function patchSistemaRefreshButton(spinning) {
+  const btn = $('#sistemaContent [data-action="refresh-sistema"]');
+  if (!btn) return;
+  btn.classList.toggle('is-spinning', spinning);
+  btn.disabled = spinning;
+  btn.setAttribute('aria-label', spinning ? 'Actualizando datos del sistema' : 'Actualizar datos del sistema');
+  if (spinning) btn.setAttribute('aria-busy', 'true');
+  else btn.removeAttribute('aria-busy');
+}
+
+function ensureSistema() {
+  const mk = currentModeKey();
+  const ds = dataState.sistema;
+  if (ds.modeKey !== mk) {
+    ds.modeKey = mk;
+    ds.snapshot = null;
+    ds.error = null;
+    ds.loading = false;
+    ds.rendered = false;
+    ds.updatedAt = null;
+    state.sistemaRefreshing = false;
+  }
+  if (!ds.snapshot && !ds.error) {
+    if (!ds.loading) {
+      loadSistema({ force: false });
+    } else {
+      renderSistema();
+    }
+    return;
+  }
+  if (!ds.rendered) renderSistema();
+  if (
+    state.mode === 'live' &&
+    ds.snapshot &&
+    !ds.loading &&
+    !state.sistemaRefreshing &&
+    Date.now() - (ds.updatedAt || 0) > 1200
+  ) {
+    refreshSistema({ auto: true });
+  }
+}
+
+async function loadSistema({ force = false } = {}) {
+  const mk = currentModeKey();
+  const ds = dataState.sistema;
+  const reqToken = ++sistemaReqToken;
+  ds.modeKey = mk;
+  ds.loading = true;
+  ds.error = null;
+  ds.rendered = false;
+  renderSistema();
+  try {
+    const payload = await loadSystem({ mode: state.mode, baseUrl: state.baseUrl, token: state.token, force });
+    if (reqToken !== sistemaReqToken || dataState.sistema.modeKey !== mk) return;
+    const cur = dataState.sistema;
+    cur.snapshot = payload;
+    cur.loading = false;
+    cur.error = null;
+    cur.rendered = false;
+    cur.updatedAt = Date.now();
+    if (state.mode === 'live') state.liveOk = true;
+    renderSistema();
+  } catch (err) {
+    if (reqToken !== sistemaReqToken || dataState.sistema.modeKey !== mk) return;
+    const cur = dataState.sistema;
+    cur.loading = false;
+    cur.error = friendlyError(err, ERROR_FALLBACK.sistema);
+    cur.rendered = false;
+    if (state.mode === 'live') state.liveOk = false;
+    renderSistema();
+  }
+}
+
+async function refreshSistema({ auto = false } = {}) {
+  if (state.sistemaRefreshing) return;
+  const ds = dataState.sistema;
+  if (!ds.snapshot) {
+    if (!ds.loading) await loadSistema({ force: true });
+    return;
+  }
+  if (ds.loading) return;
+  if (!auto) haptic(3);
+  state.sistemaRefreshing = true;
+  const reqToken = ++sistemaReqToken;
+  const mk = currentModeKey();
+  patchSistemaRefreshButton(true);
+  if (state.mode === 'demo') {
+    await delay(420);
+    if (reqToken !== sistemaReqToken) return;
+    try {
+      const payload = await loadSystem({ mode: 'demo', force: true });
+      if (reqToken !== sistemaReqToken) return;
+      ds.snapshot = payload;
+      ds.error = null;
+      ds.updatedAt = Date.now();
+      state.sistemaDemoStamp = Date.now();
+    } catch (err) {
+      if (reqToken !== sistemaReqToken) return;
+      ds.error = friendlyError(err, ERROR_FALLBACK.sistema);
+    }
+    state.sistemaRefreshing = false;
+    renderSistema();
+    return;
+  }
+  try {
+    const payload = await loadSystem({ mode: 'live', baseUrl: state.baseUrl, token: state.token, force: true });
+    if (reqToken !== sistemaReqToken || currentModeKey() !== mk) return;
+    const cur = dataState.sistema;
+    cur.snapshot = payload;
+    cur.error = null;
+    cur.loading = false;
+    cur.rendered = false;
+    cur.updatedAt = Date.now();
+    state.liveOk = true;
+  } catch (err) {
+    if (reqToken !== sistemaReqToken || currentModeKey() !== mk) return;
+    const cur = dataState.sistema;
+    cur.error = friendlyError(err, ERROR_FALLBACK.sistema);
+    cur.rendered = false;
+    state.liveOk = false;
+  } finally {
+    if (reqToken === sistemaReqToken) state.sistemaRefreshing = false;
+  }
+  if (reqToken === sistemaReqToken && currentModeKey() === mk) renderSistema();
+}
+
+/* ============================================================
    AJUSTES
    ============================================================ */
 
@@ -2853,6 +3590,8 @@ function configureAutoRefresh() {
       } catch {
         /* keep last data */
       }
+    } else if (state.screen === 'sistema' && !dataState.sistema.loading && !state.sistemaRefreshing) {
+      await refreshSistema({ auto: true });
     }
   }, state.refreshEvery * 1000);
 }
@@ -3104,6 +3843,10 @@ function handleAction(action, target) {
       break;
     case 'retry-sesiones':
       loadSesiones({ force: true });
+      break;
+    case 'refresh-sistema':
+    case 'retry-sistema':
+      refreshSistema();
       break;
     case 'retry-analisis':
       dataState.analisis.loading = true;
